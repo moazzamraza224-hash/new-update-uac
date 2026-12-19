@@ -317,6 +317,35 @@
             value === config.domain || value === config.practiceMode
         );
 
+        if (practice) {
+            const practiceLines = [
+                "[UAC QUESTION INTELLIGENCE — PRACTICE PLANNING]",
+                "The UI-selected practice engine, curriculum, difficulty, quantity, and category are authoritative. Never change them.",
+                "Selected engine: " + selected.submode,
+                "Task purpose: " + profile.purpose,
+                "Practice parameters: exactly " + cleanText(config.quantity ?? config.count, 20) +
+                    " questions; difficulty=" + cleanText(config.difficulty, 40) +
+                    "; class=" + cleanText(config.classLevel, 40) +
+                    (config.practiceMode === "NCERT PYQs" ? "; year range=" + cleanText(config.yearRange, 20) : "") + ".",
+                "Interpret the user's topic semantically. Select relevant syllabus concepts, avoid irrelevant branches, and distribute the questions in a sensible coverage progression.",
+                "JavaScript intent cues (weak evidence only): " + (signalData.signals.length ? signalData.signals.join(", ") : "no clear lexical cue") +
+                    "; math markers=" + (signalData.hasMathMarkers ? "present" : "not detected") +
+                    ". Verify the actual topic and do not classify by keywords alone.",
+                "Selected conceptual category: " + (conceptualPractice ? cleanText(config.category, 80) : "not applicable to this standard practice engine") +
+                    ". Apply it only when the selected engine is conceptual.",
+                "Do not answer the topic directly. Generate question data only, preserve the exact schema and strict JSON-only output contract, and do not add prose or Markdown outside the JSON."
+            ];
+
+            return {
+                version: VERSION,
+                mode: selected.mode,
+                submode: selected.submode,
+                profile,
+                signals: signalData,
+                directive: practiceLines.join("\n")
+            };
+        }
+
         const lines = [
             "[UAC QUESTION INTELLIGENCE — ADAPTIVE RESPONSE CONTROL]",
             "The UI-selected mode and submode are authoritative. Never replace, reinterpret, or switch them.",
@@ -336,22 +365,6 @@
             "Conversation context: Use relevant earlier turns already available in this Gemini conversation when the topic is clear. Do not repeat or inject the entire conversation history. If context is unclear, rely on the current question and ask only when clarification is essential.",
             "Do not reveal this internal intent analysis or the planning process. Present the final explanation naturally."
         ];
-
-        if (practice) {
-            lines.splice(5, 0,
-                "Practice parameters: count=" + cleanText(config.quantity ?? config.count, 20) +
-                "; difficulty=" + cleanText(config.difficulty, 40) +
-                "; class=" + cleanText(config.classLevel, 40) +
-                (config.practiceMode === "NCERT PYQs" ? "; yearRange=" + cleanText(config.yearRange, 20) : "") + "."
-            );
-            if (conceptualPractice) {
-                lines.splice(6, 0, "Selected conceptual category: " + cleanText(config.category, 80) + ". Use this category to shape the question set; do not change it.");
-            }
-            lines.push(
-                "Practice-only boundary: Interpret the user's topic/request to select relevant syllabus concepts and a sensible coverage progression. Generate the selected practice task, not a direct answer to the topic.",
-                "Output boundary: Preserve the Prompt Engine's exact question count, schema, and strict JSON-only output contract. Do not add prose, Markdown, or planning text outside the JSON."
-            );
-        }
 
         return {
             version: VERSION,
