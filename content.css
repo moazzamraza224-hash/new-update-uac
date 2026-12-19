@@ -1,0 +1,1348 @@
+/* =========================================================
+   UNIVERSAL AI CONTROL SYSTEM
+   PLATFORM: GOOGLE GEMINI
+   FILE: content.css
+   VERSION: 3.1
+   UI: COMPACT 4-COLUMN EARTHY CONTROL PANEL
+========================================================= */
+
+/* =====================================================
+   1. GLOBAL RESET
+===================================================== */
+
+#uac-toggle,
+#uac-panel,
+#uac-panel * {
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+#uac-panel button,
+#uac-panel input,
+#uac-panel select {
+    font-family: inherit;
+}
+
+/* =====================================================
+   2. PANEL THEME VARIABLES
+===================================================== */
+
+#uac-panel {
+    --uac-brown: #123b32;
+    --uac-brown-dark: #8ff0ce;
+    --uac-brown-soft: #183b32;
+
+    --uac-green: #20c997;
+    --uac-green-dark: #087f5b;
+    --uac-green-soft: #153d32;
+
+    --uac-bg: #101a17;
+    --uac-surface: #15231f;
+
+    --uac-border: #344b43;
+    --uac-text: #e7f0ec;
+    --uac-muted: #a9beb5;
+}
+
+/* =====================================================
+   3. FLOATING UAC ICON (ANCHORED)
+===================================================== */
+
+#uac-toggle {
+    position: fixed;
+    z-index: 999998;
+
+    width: 30px;
+    height: 30px;
+
+    min-width: 30px;
+    min-height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #17683c;
+    border-radius: 50%;
+
+    background: #21834d;
+    color: #ffffff;
+
+    cursor: pointer;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .2px;
+
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .22);
+
+    transition:
+        background .18s ease,
+        box-shadow .18s ease;
+}
+
+#uac-toggle:hover {
+    background: #17683c;
+    box-shadow: 0 5px 14px rgba(33, 131, 77, .30);
+}
+
+#uac-toggle:focus-visible {
+    outline: 3px solid rgba(33, 131, 77, .35);
+    outline-offset: 3px;
+}
+
+/* =====================================================
+   4. MAIN PANEL
+===================================================== */
+
+#uac-panel {
+    position: fixed;
+    z-index: 999999;
+
+    width: min(900px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+
+    max-height: min(650px, 82vh);
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    color: var(--uac-text);
+    background: var(--uac-bg);
+
+    border: 1px solid var(--uac-border);
+    border-radius: 14px;
+
+    box-shadow: 0 12px 38px rgba(33, 91, 238, 0.562);
+
+    opacity: 1;
+    transform: translateY(0) scale(1);
+
+    transform-origin: top right;
+
+    transition:
+        opacity .16s ease,
+        transform .16s ease;
+}
+
+#uac-panel.uac-hidden {
+    display: none !important;
+}
+
+/* =====================================================
+   5. PANEL HEADER
+===================================================== */
+
+#uac-panel .uac-header {
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding: 11px 15px;
+
+    color: #ffffff;
+    background: var(--uac-brown);
+}
+
+#uac-panel .uac-heading {
+    min-width: 0;
+}
+
+#uac-panel .uac-title {
+    display: block;
+
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.3;
+}
+
+#uac-panel .uac-subtitle {
+    display: block;
+
+    margin-top: 2px;
+
+    color: rgba(255, 255, 255, .82);
+
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+#uac-panel #uac-close {
+    flex: 0 0 auto;
+
+    width: 28px;
+    height: 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, .16);
+    color: #ffffff;
+
+    font-size: 19px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+#uac-panel #uac-close:hover {
+    background: rgba(255, 255, 255, .30);
+}
+
+/* =====================================================
+   6. PANEL BODY
+===================================================== */
+
+#uac-panel .uac-body {
+    flex: 1 1 auto;
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding: 12px;
+
+    scrollbar-width: thin;
+    scrollbar-color: #31b9c3 transparent;
+}
+
+#uac-panel .uac-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+#uac-panel .uac-body::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #de8b3c;
+}
+
+/* =====================================================
+   7. FOUR-COLUMN LAYOUT
+===================================================== */
+
+#uac-panel .uac-layout {
+    display: grid;
+
+    grid-template-columns:
+        minmax(145px, 1fr) minmax(155px, 1.1fr) minmax(190px, 1.3fr) minmax(145px, 1fr);
+
+    gap: 9px;
+
+    width: 100%;
+    align-items: stretch;
+}
+
+#uac-panel .uac-column {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    min-height: 100%;
+
+    padding: 10px;
+
+    border: 1px solid var(--uac-border);
+    border-radius: 11px;
+
+    background: var(--uac-surface);
+}
+
+#uac-panel .uac-column-title {
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
+    margin: 0 0 9px;
+    padding-bottom: 7px;
+
+    border-bottom: 1px solid #eee5dd;
+
+    color: var(--uac-brown-dark);
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .45px;
+
+    text-transform: uppercase;
+}
+
+#uac-panel .uac-section-title {
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
+    margin: 0 0 8px;
+
+    color: var(--uac-brown-dark);
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .4px;
+
+    text-transform: uppercase;
+}
+
+/* =====================================================
+   8. COLUMN CONTENT GROUPS
+===================================================== */
+
+#uac-panel .uac-section {
+    min-width: 0;
+    margin: 0 0 12px;
+}
+
+#uac-panel .uac-section:last-child {
+    margin-bottom: 0;
+}
+
+#uac-panel .uac-subject-column,
+#uac-panel .uac-learning-column,
+#uac-panel .uac-submode-column,
+#uac-panel .uac-labels-column {
+    min-width: 0;
+}
+
+/* =====================================================
+   9. RADIO OPTIONS
+===================================================== */
+
+#uac-panel .uac-radio-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    min-width: 0;
+}
+
+#uac-panel .uac-choice {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 7px;
+
+    min-height: 31px;
+    max-width: 100%;
+
+    padding: 6px 9px;
+
+    border: 1px solid #ded5cd;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: #6c38b1;
+
+    cursor: pointer;
+
+    font-size: 10.5px;
+    line-height: 1.35;
+    text-align: left;
+
+    transition:
+        border-color .15s ease,
+        background .15s ease,
+        color .15s ease;
+}
+
+#uac-panel .uac-choice:hover {
+    border-color: #8caa93;
+    background: #f3f8f3;
+}
+
+#uac-panel .uac-choice[aria-checked="true"] {
+    border-color: var(--uac-green);
+
+    background: var(--uac-green);
+    color: #ffffff;
+
+    font-weight: 700;
+}
+
+#uac-panel .uac-choice:focus-visible,
+#uac-panel .uac-option:focus-visible {
+    outline: 2px solid rgba(33, 131, 77, .5);
+    outline-offset: 2px;
+}
+
+#uac-panel .uac-radio {
+    position: relative;
+
+    flex: 0 0 14px;
+
+    width: 14px;
+    height: 14px;
+
+    border: 1.5px solid #999087;
+    border-radius: 50%;
+
+    background: #ffffff;
+}
+
+#uac-panel .uac-choice[aria-checked="true"] .uac-radio {
+    border: 4px solid #ffffff;
+    background: #222222;
+}
+
+#uac-panel .uac-choice-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#uac-panel .uac-subject-column .uac-choice,
+#uac-panel .uac-language-options .uac-choice {
+    width: 100%;
+    justify-content: flex-start;
+
+    border-radius: 7px;
+}
+
+/* =====================================================
+   10. OPTION BUTTONS
+===================================================== */
+
+#uac-panel .uac-option-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+
+    min-width: 0;
+}
+
+#uac-panel .uac-option {
+    width: 100%;
+    min-height: 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    padding: 7px 8px;
+
+    border: 1px solid #ded5cd;
+    border-radius: 7px;
+
+    background: #ffffff;
+    color: #bc631a;
+
+    font-size: 10.5px;
+    line-height: 1.35;
+    text-align: left;
+
+    overflow-wrap: anywhere;
+
+    cursor: pointer;
+
+    transition:
+        border-color .15s ease,
+        background .15s ease,
+        color .15s ease;
+}
+
+#uac-panel .uac-option:hover {
+    border-color: #8caa93;
+    background: #f3f8f3;
+}
+
+#uac-panel .uac-option[aria-pressed="true"],
+#uac-panel .uac-option.is-selected,
+#uac-panel .uac-option.uac-selected {
+    border-color: var(--uac-green);
+
+    background: var(--uac-green);
+    color: #ffffff;
+
+    font-weight: 700;
+
+    box-shadow: none;
+}
+
+#uac-panel .uac-option:focus-visible {
+    outline: 2px solid rgba(33, 131, 77, .5);
+    outline-offset: 2px;
+}
+
+/* =====================================================
+   11. QUANTITY SLIDER
+===================================================== */
+
+#uac-panel .uac-quantity-area {
+    margin-top: auto;
+    padding-top: 13px;
+}
+
+#uac-panel .uac-quantity-control {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+#uac-panel .uac-quantity-value-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+#uac-panel .uac-quantity-value,
+#uac-panel #uac-quantity-value {
+    color: var(--uac-green-dark);
+
+    font-size: 12px;
+    font-weight: 800;
+
+    text-align: right;
+}
+
+#uac-panel #uac-quantity,
+#uac-panel input[type="range"] {
+    width: 100%;
+    min-width: 0;
+
+    accent-color: var(--uac-green);
+
+    cursor: pointer;
+}
+
+#uac-panel .uac-range-limits {
+    display: flex;
+    justify-content: space-between;
+
+    color: var(--uac-muted);
+
+    font-size: 9px;
+}
+
+/* =====================================================
+   12. SUBMODE AREA
+===================================================== */
+
+#uac-panel .uac-submode-column {
+    min-width: 0;
+}
+
+#uac-panel #uac-submode-heading {
+    line-height: 1.4;
+}
+
+/* =====================================================
+   13. LABELS AND DIFFICULTY
+===================================================== */
+
+#uac-panel .uac-difficulty-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+#uac-panel .uac-difficulty-list .uac-option {
+    width: 100%;
+}
+
+#uac-panel .uac-labels-locked {
+    opacity: .65;
+}
+
+#uac-panel .uac-locked-note {
+    padding: 8px;
+
+    border: 1px dashed var(--uac-border);
+    border-radius: 7px;
+
+    color: var(--uac-muted);
+
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+/* =====================================================
+   14. YEAR RANGE
+===================================================== */
+
+#uac-panel .uac-year-area {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+
+    margin-top: 10px;
+}
+
+#uac-panel .uac-year-area label {
+    color: #62574e;
+
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+#uac-panel #uac-year-range {
+    width: 100%;
+    min-width: 0;
+    min-height: 32px;
+
+    padding: 6px 8px;
+
+    border: 1px solid #d9cec4;
+    border-radius: 7px;
+
+    outline: none;
+
+    background: #ffffff;
+    color: #302820;
+
+    font-size: 11px;
+}
+
+#uac-panel #uac-year-range:focus {
+    border-color: var(--uac-green);
+    box-shadow: 0 0 0 2px rgba(33, 131, 77, .12);
+}
+
+/* =====================================================
+   15. CLASS SELECTOR
+===================================================== */
+
+#uac-panel .uac-class-control {
+    position: relative;
+
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+#uac-panel .uac-class-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    min-width: 0;
+}
+
+#uac-panel #uac-class-current {
+    color: var(--uac-brown-dark);
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+#uac-panel .uac-class-button,
+#uac-panel #uac-class-toggle {
+    flex: 0 0 auto;
+
+    width: 29px;
+    height: 29px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #cdb9a8;
+    border-radius: 8px;
+
+    background: var(--uac-brown-soft);
+    color: var(--uac-brown-dark);
+
+    font-size: 15px;
+
+    cursor: pointer;
+}
+
+#uac-panel .uac-class-button:hover,
+#uac-panel #uac-class-toggle:hover {
+    border-color: var(--uac-green);
+    color: var(--uac-green-dark);
+}
+
+#uac-panel .uac-class-menu {
+    position: absolute;
+    z-index: 5;
+
+    left: 0;
+    bottom: 36px;
+
+    min-width: 120px;
+
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+
+    padding: 7px;
+
+    border: 1px solid var(--uac-border);
+    border-radius: 9px;
+
+    background: #ffffff;
+
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .16);
+}
+
+#uac-panel .uac-class-menu.uac-class-menu-open {
+    display: flex;
+}
+
+#uac-panel .uac-class-menu button {
+    width: 100%;
+    min-height: 30px;
+
+    padding: 6px 8px;
+
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    background: transparent;
+    color: var(--uac-text);
+
+    font-size: 11px;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+#uac-panel .uac-class-menu button:hover,
+#uac-panel .uac-class-menu button[aria-pressed="true"],
+#uac-panel .uac-class-menu button.is-selected,
+#uac-panel .uac-class-menu button.uac-selected {
+    background: var(--uac-green);
+    color: #ffffff;
+}
+
+/* =====================================================
+   16. TOPIC NOTE
+===================================================== */
+
+#uac-panel .uac-topic-note {
+    margin-top: 10px;
+    padding: 7px 9px;
+
+    border: 1px solid var(--uac-border);
+    border-radius: 7px;
+
+    background: #f4eee8;
+    color: #65564a;
+
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+/* =====================================================
+   17. STATUS
+===================================================== */
+
+#uac-panel .uac-status {
+    flex: 0 0 auto;
+
+    margin: 8px 0 0;
+    padding: 7px 9px;
+
+    border-radius: 7px;
+
+    background: #f0ece7;
+    color: #62574e;
+
+    font-size: 10px;
+    line-height: 1.45;
+
+    overflow-wrap: anywhere;
+}
+
+#uac-panel .uac-status.success {
+    background: #e3f1e7;
+    color: #17683c;
+}
+
+#uac-panel .uac-status.error {
+    background: #fcebea;
+    color: #b3261e;
+}
+
+#uac-panel .uac-status.info {
+    background: #edf3fd;
+    color: #174ea6;
+}
+
+/* =====================================================
+   18. FOOTER
+===================================================== */
+
+#uac-panel .uac-footer {
+    flex: 0 0 auto;
+
+    margin: 8px 0 0;
+    padding: 8px 0 2px;
+
+    border-top: 1px solid var(--uac-border);
+
+    color: #897e74;
+
+    font-size: 9px;
+    line-height: 1.4;
+
+    text-align: center;
+}
+
+/* =====================================================
+   19. HIDDEN ELEMENTS
+===================================================== */
+
+#uac-panel .uac-hidden,
+#uac-panel .uac-hidden-section,
+#uac-panel [hidden] {
+    display: none !important;
+}
+
+/* =====================================================
+   20. DISABLED CONTROLS
+===================================================== */
+
+#uac-panel button:disabled,
+#uac-panel input:disabled,
+#uac-panel select:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* =====================================================
+   21. RESPONSIVE LAYOUT
+===================================================== */
+
+@media (max-width: 760px) {
+    #uac-panel {
+        width: min(620px, calc(100vw - 20px));
+        max-height: 82vh;
+    }
+
+    #uac-panel .uac-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+}
+
+@media (max-width: 420px) {
+    #uac-panel {
+        width: calc(100vw - 16px);
+        max-width: calc(100vw - 16px);
+
+        max-height: 78vh;
+
+        border-radius: 11px;
+    }
+
+    #uac-panel .uac-body {
+        padding: 8px;
+    }
+
+    #uac-panel .uac-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 7px;
+    }
+
+    #uac-panel .uac-column {
+        padding: 9px;
+    }
+
+    #uac-panel .uac-header {
+        padding: 10px 12px;
+    }
+}
+
+/* =====================================================
+   22. DARK MODE
+===================================================== */
+
+@media (prefers-color-scheme: dark) {
+    #uac-panel {
+        --uac-bg: #242321;
+        --uac-surface: #2d2b28;
+        --uac-border: #51483f;
+
+        --uac-text: #eee8e1;
+        --uac-muted: #b9ada2;
+
+        --uac-brown-soft: #49372c;
+        --uac-green-soft: #183b29;
+
+        color: var(--uac-text);
+        background: var(--uac-bg);
+
+        border-color: #51483f;
+
+        box-shadow: 0 12px 38px rgba(0, 0, 0, .5);
+    }
+
+    #uac-panel .uac-column {
+        background: var(--uac-surface);
+        border-color: var(--uac-border);
+    }
+
+    #uac-panel .uac-column-title,
+    #uac-panel .uac-section-title {
+        color: #e5cbb8;
+        border-color: #51483f;
+    }
+
+    #uac-panel .uac-choice {
+        color: #eee8e1;
+        background: #34312d;
+        border-color: #62574e;
+    }
+
+    #uac-panel .uac-choice:hover,
+    #uac-panel .uac-option:hover {
+        background: #293c30;
+        border-color: #70b88e;
+    }
+
+    #uac-panel .uac-choice[aria-checked="true"] {
+        color: #ffffff;
+        background: #21834d;
+        border-color: #34a853;
+    }
+
+    #uac-panel .uac-option[aria-pressed="true"],
+    #uac-panel .uac-option.is-selected,
+    #uac-panel .uac-option.uac-selected {
+        color: #ffffff;
+        background: #21834d;
+        border-color: #34a853;
+    }
+
+    #uac-panel .uac-radio {
+        background: #34312d;
+        border-color: #aaa096;
+    }
+
+    #uac-panel .uac-locked-note {
+        color: #b9ada2;
+        border-color: #62574e;
+    }
+
+    #uac-panel .uac-year-area label {
+        color: #d1c6bb;
+    }
+
+    #uac-panel #uac-year-range {
+        color: #eee8e1;
+        background: #34312d;
+        border-color: #62574e;
+    }
+
+    #uac-panel #uac-year-range:focus {
+        border-color: #34a853;
+    }
+
+    #uac-panel #uac-class-current {
+        color: #e5cbb8;
+    }
+
+    #uac-panel .uac-class-button,
+    #uac-panel #uac-class-toggle {
+        color: #e5cbb8;
+        background: #49372c;
+        border-color: #6b5545;
+    }
+
+    #uac-panel .uac-class-menu {
+        background: #34312d;
+        border-color: #62574e;
+    }
+
+    #uac-panel .uac-class-menu button {
+        color: #eee8e1;
+    }
+
+    #uac-panel .uac-class-menu button:hover,
+    #uac-panel .uac-class-menu button[aria-pressed="true"],
+    #uac-panel .uac-class-menu button.is-selected,
+    #uac-panel .uac-class-menu button.uac-selected {
+        color: #ffffff;
+        background: #21834d;
+    }
+
+    #uac-panel .uac-topic-note {
+        color: #d1c6bb;
+        background: #34312d;
+        border-color: #51483f;
+    }
+
+    #uac-panel .uac-status {
+        color: #d1c6bb;
+        background: #34312d;
+    }
+
+    #uac-panel .uac-status.success {
+        color: #b7efc8;
+        background: #183b29;
+    }
+
+    #uac-panel .uac-status.error {
+        color: #f6aea9;
+        background: #442522;
+    }
+
+    #uac-panel .uac-status.info {
+        color: #aecbfa;
+        background: #1b2b43;
+    }
+
+    #uac-panel .uac-footer {
+        color: #b9ada2;
+        border-color: #51483f;
+    }
+
+    #uac-panel .uac-body {
+        scrollbar-color: #665b50 transparent;
+    }
+
+    #uac-panel .uac-body::-webkit-scrollbar-thumb {
+        background: #665b50;
+    }
+}
+
+/* =====================================================
+   23. REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #uac-toggle,
+    #uac-panel,
+    #uac-panel * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+
+/* =========================================================
+   24. GEMINI RESPONSE — DARK ACADEMIC / MINT PRESENTATION
+   Applies to model-response content only; does not recolor
+   the user's prompt or the UAC control panel.
+========================================================= */
+
+:root {
+    --uac-response-bg: #101a17;
+    --uac-response-surface: #14221e;
+    --uac-response-border: #344b43;
+    --uac-response-text: #e8f1ed;
+    --uac-response-muted: #c0d0c9;
+    --uac-response-mint: #70e0b8;
+    --uac-response-blue: #82b8ff;
+    --uac-response-yellow: #ffdf70;
+    --uac-response-green: #7ce3a1;
+    --uac-response-red: #ff9188;
+}
+
+/* Main answer surface */
+model-response .markdown,
+message-content .markdown,
+.model-response-text .markdown,
+[data-message-author-role="model"] .markdown {
+    box-sizing: border-box;
+    color: var(--uac-response-text) !important;
+    background: var(--uac-response-bg) !important;
+    border: 1px solid var(--uac-response-border);
+    border-radius: 15px;
+    padding: 20px 18px !important;
+    margin: 8px 0 14px !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 16px !important;
+    font-weight: 500;
+    line-height: 1.78 !important;
+    letter-spacing: .005em;
+    overflow-wrap: anywhere;
+}
+
+/* Clear hierarchy: mint headings, strong readable body */
+model-response .markdown h1,
+model-response .markdown h2,
+model-response .markdown h3,
+message-content .markdown h1,
+message-content .markdown h2,
+message-content .markdown h3,
+.model-response-text .markdown h1,
+.model-response-text .markdown h2,
+.model-response-text .markdown h3,
+[data-message-author-role="model"] .markdown h1,
+[data-message-author-role="model"] .markdown h2,
+[data-message-author-role="model"] .markdown h3 {
+    color: var(--uac-response-mint) !important;
+    font-weight: 800 !important;
+    line-height: 1.35 !important;
+    margin: 1.15em 0 .55em !important;
+}
+
+model-response .markdown h1,
+message-content .markdown h1 {
+    font-size: 1.55em !important;
+}
+
+model-response .markdown h2,
+message-content .markdown h2 {
+    font-size: 1.32em !important;
+}
+
+model-response .markdown h3,
+message-content .markdown h3 {
+    font-size: 1.13em !important;
+}
+
+model-response .markdown p,
+message-content .markdown p,
+.model-response-text .markdown p,
+[data-message-author-role="model"] .markdown p {
+    color: var(--uac-response-text) !important;
+    margin: .65em 0 !important;
+}
+
+model-response .markdown strong,
+message-content .markdown strong,
+.model-response-text .markdown strong,
+[data-message-author-role="model"] .markdown strong {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+
+model-response .markdown em,
+message-content .markdown em {
+    color: #d8e8e0 !important;
+}
+
+/* Lists and their spacing */
+model-response .markdown ul,
+model-response .markdown ol,
+message-content .markdown ul,
+message-content .markdown ol,
+.model-response-text .markdown ul,
+.model-response-text .markdown ol,
+[data-message-author-role="model"] .markdown ul,
+[data-message-author-role="model"] .markdown ol {
+    color: var(--uac-response-text) !important;
+    padding-left: 1.5em !important;
+    margin: .65em 0 1em !important;
+}
+
+model-response .markdown li,
+message-content .markdown li,
+.model-response-text .markdown li,
+[data-message-author-role="model"] .markdown li {
+    color: var(--uac-response-text) !important;
+    margin: .32em 0 !important;
+    padding-left: .12em;
+}
+
+model-response .markdown li::marker,
+message-content .markdown li::marker {
+    color: var(--uac-response-mint);
+}
+
+/* Divider and quotation */
+model-response .markdown hr,
+message-content .markdown hr,
+.model-response-text .markdown hr,
+[data-message-author-role="model"] .markdown hr {
+    border: 0 !important;
+    border-top: 1px solid var(--uac-response-border) !important;
+    margin: 1.5em 0 !important;
+}
+
+model-response .markdown blockquote,
+message-content .markdown blockquote,
+.model-response-text .markdown blockquote,
+[data-message-author-role="model"] .markdown blockquote {
+    border-left: 3px solid var(--uac-response-mint) !important;
+    background: var(--uac-response-surface) !important;
+    color: var(--uac-response-muted) !important;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px !important;
+    margin: 1em 0 !important;
+}
+
+/* Mathematics: preserve MathJax/KaTeX rendering and prevent clipping */
+model-response .markdown .math,
+model-response .markdown mjx-container,
+model-response .markdown .katex,
+message-content .markdown .math,
+message-content .markdown mjx-container,
+message-content .markdown .katex,
+.model-response-text .markdown mjx-container,
+[data-message-author-role="model"] .markdown mjx-container {
+    color: #f3f7f5 !important;
+    max-width: 100%;
+}
+
+model-response .markdown mjx-container[display="true"],
+message-content .markdown mjx-container[display="true"],
+model-response .markdown .katex-display,
+message-content .markdown .katex-display {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: .45em 0;
+    scrollbar-width: thin;
+}
+
+/* Code blocks */
+model-response .markdown pre,
+message-content .markdown pre,
+.model-response-text .markdown pre,
+[data-message-author-role="model"] .markdown pre {
+    background: #0b1411 !important;
+    color: #e8f1ed !important;
+    border: 1px solid #344b43 !important;
+    border-radius: 9px !important;
+    padding: 13px 15px !important;
+    overflow-x: auto;
+}
+
+model-response .markdown code,
+message-content .markdown code,
+.model-response-text .markdown code,
+[data-message-author-role="model"] .markdown code {
+    color: #9fe8ca !important;
+    font-size: .94em;
+}
+
+/* Tables: clear borders and strong header contrast */
+model-response .markdown table,
+message-content .markdown table,
+.model-response-text .markdown table,
+[data-message-author-role="model"] .markdown table {
+    width: 100%;
+    border-collapse: collapse !important;
+    color: var(--uac-response-text) !important;
+    margin: 1em 0 !important;
+    font-size: .95em;
+}
+
+model-response .markdown th,
+message-content .markdown th,
+.model-response-text .markdown th,
+[data-message-author-role="model"] .markdown th {
+    color: var(--uac-response-mint) !important;
+    background: #19332b !important;
+    font-weight: 800 !important;
+}
+
+model-response .markdown th,
+model-response .markdown td,
+message-content .markdown th,
+message-content .markdown td,
+.model-response-text .markdown th,
+.model-response-text .markdown td,
+[data-message-author-role="model"] .markdown th,
+[data-message-author-role="model"] .markdown td {
+    border: 1px solid var(--uac-response-border) !important;
+    padding: 9px 11px !important;
+    text-align: left;
+}
+
+/* Links and inline emphasis colors */
+model-response .markdown a,
+message-content .markdown a,
+.model-response-text .markdown a,
+[data-message-author-role="model"] .markdown a {
+    color: var(--uac-response-blue) !important;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+model-response .markdown mark,
+message-content .markdown mark {
+    color: #172019 !important;
+    background: var(--uac-response-yellow) !important;
+    padding: .08em .25em;
+    border-radius: 3px;
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+
+    model-response .markdown,
+    message-content .markdown,
+    .model-response-text .markdown,
+    [data-message-author-role="model"] .markdown {
+        padding: 14px 12px !important;
+        font-size: 15px !important;
+        line-height: 1.72 !important;
+        border-radius: 11px;
+    }
+}
+
+/* =====================================================
+   END — UAC CONTENT CSS v3.2
+===================================================== */
+
+
+/* UAC response readability: list spacing and rendered-math compatibility.
+   CSS styles existing KaTeX/MathJax output; it cannot render raw LaTeX. */
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(ul, ol) {
+    padding-inline-start: 1.85em !important;
+    margin-block: .8em 1.05em !important;
+    list-style-position: outside !important;
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown li {
+    padding-inline-start: .42em !important;
+    margin-block: .42em !important;
+    line-height: 1.7 !important;
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown li::marker {
+    color: var(--uac-response-mint, #75e0b6) !important;
+    font-weight: 700 !important;
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown li> :is(p, ul, ol) {
+    margin-block: .3em !important;
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(mjx-container, .katex, .math, math) {
+    color: inherit !important;
+    max-width: 100%;
+    font-size: 1em;
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown mjx-container:not([display="true"]) {
+    display: inline-block;
+    vertical-align: -0.08em;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(mjx-container[display="true"], .katex-display) {
+    display: block !important;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 1em 0 !important;
+    padding: .15em 0 .3em;
+    text-align: center;
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown .katex {
+    font-family: KaTeX_Main, "Times New Roman", serif;
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown mjx-container svg {
+    max-width: 100%;
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(h1, h2, h3, h4) {
+    margin-block: 1.35em .65em !important;
+    line-height: 1.4 !important;
+}
