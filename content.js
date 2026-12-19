@@ -3918,6 +3918,7 @@
     // =====================================================
 
     const Engine = globalThis.UACPromptEngine;
+    const QuestionIntelligence = globalThis.UACQuestionIntelligence;
     const Validator = globalThis.UACValidator;
     const QuizRenderer = globalThis.UACQuizRenderer;
     const QuestionPractice = globalThis.UACQuestionPractice;
@@ -4018,6 +4019,7 @@
                 "Approachment",
                 "First Think",
                 "Calculation",
+                "Analogy Mapping",
                 "What Ask",
                 "Solver",
                 "Application"
@@ -4167,11 +4169,14 @@
             domain &&
             !domain.practice &&
             Array.isArray(domain.submodes) &&
-            domain.submodes.includes(submode)
+            domain.submodes.includes(submode) &&
+            QuestionIntelligence &&
+            typeof QuestionIntelligence.hasProfile === "function" &&
+            QuestionIntelligence.hasProfile(domainKey, submode)
         );
     }
 
-    function getPracticeCategories() {
+        function getPracticeCategories() {
         const categories =
             (Engine && Array.isArray(Engine.PRACTICE_SETTINGS?.conceptualCategories)
                 ? Engine.PRACTICE_SETTINGS.conceptualCategories
@@ -4274,9 +4279,12 @@
 
                 const practiceConfig = PRACTICE_MODES[next.practiceMode];
                 const enginePracticeConfig = Engine?.PRACTICE_MODES?.[next.practiceMode];
+                const intelligencePracticeAvailable =
+                    QuestionIntelligence?.hasProfile("question-practice", next.practiceMode);
 
                 if (
                     !practiceConfig ||
+                    !intelligencePracticeAvailable ||
                     (enginePracticeConfig && enginePracticeConfig.domain !== practiceConfig.domain)
                 ) {
                     next.practiceMode = "NCERT Text";
@@ -4941,7 +4949,8 @@
             config.submode = value;
         } else if (group === "practiceMode") {
             const mode = getLearningMode(config.learningMode);
-            if (!mode || !isQuestionPractice() || !mode.submodes.includes(value) || !PRACTICE_MODES[value]) return;
+            if (!mode || !isQuestionPractice() || !mode.submodes.includes(value) || !PRACTICE_MODES[value] ||
+                !QuestionIntelligence?.hasProfile("question-practice", value)) return;
 
             config.practiceMode = value;
             config.domain = PRACTICE_MODES[value].domain;
@@ -5184,6 +5193,10 @@
             throw new Error("Prompt Engine उपलब्ध नहीं है।");
         }
 
+        if (!QuestionIntelligence || typeof QuestionIntelligence.createContext !== "function") {
+            throw new Error("Question Intelligence Engine उपलब्ध नहीं है।");
+        }
+
         if (typeof userMessage !== "string" || !userMessage.trim()) {
             throw new Error("Topic या प्रश्न खाली है।");
         }
@@ -5201,6 +5214,12 @@
             Engine.validate(promptConfig);
         }
 
+        const intelligenceContext = QuestionIntelligence.createContext({
+            config: promptConfig,
+            question: userMessage.trim(),
+            promptEngine: Engine
+        });
+
         if (isQuestionPractice()) {
             if (!config.practiceMode) {
                 throw new Error("पहले Question Practice Engine चुनिए।");
@@ -5210,7 +5229,11 @@
                 throw new Error("Practice Prompt function उपलब्ध नहीं है।");
             }
 
-            return Engine.buildQuizPrompt(promptConfig, userMessage.trim());
+            return Engine.buildQuizPrompt(
+                promptConfig,
+                userMessage.trim(),
+                intelligenceContext.directive
+            );
         }
 
         if (!config.learningMode || !config.submode) {
@@ -5221,14 +5244,14 @@
             throw new Error("Prompt Builder उपलब्ध नहीं है।");
         }
 
-        return Engine.buildPrompt(promptConfig, userMessage.trim());
+        return Engine.buildPrompt(
+            promptConfig,
+            userMessage.trim(),
+            intelligenceContext.directive
+        );
     }
 
-    // =====================================================
-    // 24. GEMINI RESPONSE CAPTURE
-    // =====================================================
-
-    function getModelResponseElements() {
+        function getModelResponseElements() {
         const selectors = [
             "message-content",
             "model-response",
@@ -5848,16 +5871,19 @@
             mode.submodes.forEach(submode => {
                 if (!isEngineSubmodeAvailable(mode.value, submode)) {
                     synchronized = false;
-                    logError("MODE SYNC ERROR: Prompt Engine submode missing:", mode.value, submode);
+                    logError("MODE SYNC ERROR: Prompt Engine submode or Question Intelligence profile missing:", mode.value, submode);
                 }
             });
         });
 
         Object.entries(PRACTICE_MODES).forEach(([name, mapping]) => {
             const engineMapping = Engine.PRACTICE_MODES?.[name];
-            if (engineMapping && engineMapping.domain !== mapping.domain) {
+            if (
+                !QuestionIntelligence?.hasProfile("question-practice", name) ||
+                (engineMapping && engineMapping.domain !== mapping.domain)
+            ) {
                 synchronized = false;
-                logError("PRACTICE SYNC ERROR:", name, mapping.domain, engineMapping.domain);
+                logError("PRACTICE / INTELLIGENCE SYNC ERROR:", name, mapping.domain, engineMapping?.domain || "missing");
             }
         });
 
@@ -5869,6 +5895,11 @@
     }
 
     function checkDependencies() {
+        if (!QuestionIntelligence || typeof QuestionIntelligence.createContext !== "function") {
+            logError("ERROR: question_intelligence_engine.js नहीं मिला या initialize नहीं हुआ।");
+            return false;
+        }
+
         if (!Engine) {
             logError("ERROR: prompt_engine.js नहीं मिला।");
             return false;

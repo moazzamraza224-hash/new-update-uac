@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Universal AI Control System - Gemini",
-    "version": "3.6.0",
+    "version": "3.7.0",
     "description": "A structured learning, question practice, validation and interactive quiz control system for Google Gemini.",
     "permissions": [
         "storage"
@@ -19,6 +19,7 @@
             ],
             "js": [
                 "prompt_engine.js",
+                "question_intelligence_engine.js",
                 "question_cues_practice.js",
                 "validator.js",
                 "quiz_renderer.js",

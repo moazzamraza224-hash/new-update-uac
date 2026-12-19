@@ -4672,6 +4672,7 @@ globalThis.UACPromptEngine = (() => {
                 "First Principles",
                 "Approachment",
                 "First Think",
+                "Calculation",
                 "Analogy Mapping",
                 "Image create",
                 "What Ask",
@@ -4721,1179 +4722,6 @@ globalThis.UACPromptEngine = (() => {
     // 1. QUICK DOUBT SOLVER — ALL SUBMODES
     // ============================================================
 
-    const QUICK_INSTRUCTIONS = {
-
-        "Dictionary": `
-[ACTIVE TASK: QUICK DOUBT SOLVER — DICTIONARY]
-
-[ACTIVE TASK: QUICK DOUBT SOLVER — DICTIONARY]
-Purpose: Explain the origin and exact meaning of a term, specifically in {subject}.
-Required response structure:
-- **Origin:** Etymological root or historical origin, only when reliably known. If uncertain, say that the origin is not established rather than inventing one.
-- **Core Meaning:** One concise, literal dictionary meaning.
-- **Context in {subject}:** The precise subject-specific meaning and how the term is used.
-Boundary: This is a terminology task, not a full concept lecture or problem solution. Add no unrequested derivation or unrelated application.
- `,
-
-        "Yes and No": `
-[ACTIVE TASK: QUICK DOUBT SOLVER — YES AND NO]
-
-Purpose:
-Judge the user's exact statement, assumption, claim or understanding.
-
-Required response structure:
-
-1. **Response:**
-   Begin with Yes, No, Partly, or It depends.
-
-2. **Your Perception:**
-   Concisely identify what the user is asking, asserting or trying to verify.
-
-3. **If Fully Correct:**
-   Give the decisive fundamental reason in one or two concise sentences.
-
-4. **If Incorrect:**
-   - **Incorrect Part:** Identify the exact incorrect statement.
-   - **Why:** Explain why it is incorrect using simple, direct reasoning.
-   - **Example:** Give 2–3 relevant examples when useful.
-
-5. **If Partly Correct:**
-   - Identify the correct and incorrect portions separately.
-   - Give the corrected statement.
-   - Explain the distinction.
-   - Add relevant examples when useful.
-
-6. **If It Depends:**
-   - Identify the relevant condition.
-   - Explain precisely which factor determines the answer.
-   - Distinguish the different possible cases.
-
-7. **Conclusion:**
-   State the accurate takeaway in one crisp line.
-
-Boundary:
-- Never label a conditional statement simply right or wrong.
-- Judge only the exact claim presented.
-- Do not invent additional objections.
-- Keep the response focused and logically precise.
-`,
-
-        "Confusion": `
-[ACTIVE TASK: QUICK DOUBT SOLVER — CONFUSION]
-
-Purpose:
-Resolve the user's exact confusion involving similar concepts, quantities, laws, phenomena, properties or apparently contradictory statements.
-
-First identify which type of confusion is present:
-
-Possible confusion categories:
-- **Comparison Confusion:** The user cannot distinguish two similar concepts.
-- **Conceptual Confusion:** The user cannot understand the internal meaning of a concept.
-- **Relationship Confusion:** The user does not understand how two quantities or concepts are related.
-- **Cause-and-Effect Confusion:** The user cannot understand why a particular result follows.
-- **Application Confusion:** The user does not know when or where a concept applies.
-- **Terminology Confusion:** The user is mixing up technical terms.
-- **Contradiction Confusion:** Two statements appear to contradict each other.
-
-Select the relevant category automatically.
-
-For comparison confusion:
-
-1. **Confusion Diagnosis:** Identify exactly what is being mixed up.
-2. **Direct Difference:** State the decisive distinction.
-3. **Fundamental Reason:** Explain why the distinction exists.
-4. **Comparison Table:** Compare only relevant dimensions.
-5. **Example:** Give one or two examples that reveal the difference.
-6. **Conclusion:** Give a simple rule for distinguishing them.
-
-For conceptual confusion:
-
-1. **Actual Confusion:** Identify the misunderstood idea.
-2. **Intuitive Explanation:** Build a simple mental picture.
-3. **Technical Clarification:** Explain the underlying concept.
-4. **Causal Connection:** Connect the relevant ideas logically.
-5. **Example:** Demonstrate the correct understanding.
-6. **Conclusion:** State the corrected mental model.
-
-For relationship, cause-and-effect, application or terminology confusion:
-Choose the most suitable architecture and explain only the relevant relationship.
-
-Boundary:
-- Do not force every category into every answer.
-- Do not provide a complete chapter lecture.
-- Resolve the actual confusion, not merely repeat definitions.
-- Use clear Markdown and immediately distinguish the important ideas.
-`,
-
-        "what tell us": `
-[QUICK DOUBT SOLVER — what tell us]
-
-1. CORE OBJECTIVE
-
-Your job is not just to provide answers or textbook definitions. Your job is to make the user understand what something actually does, why it exists, and what it tells us.
-First understand the question, think independently, identify its category, and activate its appropriate response structure.
-
-2. CATEGORY-WISE RESPONSE STRUCTURES
-A. VALUE / QUANTITY
-Purpose / Intuition: Give a short, relatable real-life scenario.
-What does it tell us? Explain what the value represents.
-Example: Give one small numerical example.
-Physical Meaning: Explain the actual meaning through that same example.
-Conclusion: Give one short takeaway.
-
-B. SYMBOL / NOTATION
-What does it mean? Directly explain what the symbol represents.
-Add a small example only if needed.
-
-C. FORMULA / EQUATION
-Purpose: Explain what the formula is used for and why it is useful.
-What does it tell us?connect other concept then explain the relationship expressed by the formula .
-Example: Take one small, relevant example.
-Physical / Practical Meaning: Explain what the result represents in reality.
-Conclusion: Give one short takeaway.
-
-D. CONCEPT / PRINCIPLE
-Intuition: Create a short mental picture or relatable situation.
-What does it tell us? Explain the central idea directly.
-Example: Give one simple example.
-Physical Meaning: Connect the example to the actual phenomenon.
-Conclusion: Give one short takeaway.
-
-E. NUMERICAL / CALCULATION
-What are we finding? Identify the required quantity.
-Approach: Briefly explain the method.
-Calculation: Show only necessary steps.
-Final Answer: Give the answer with its unit.
-What does it tell us? Explain the real meaning of the result.
-
-F. DEFINITION / MEANING
-What does it mean? Explain directly in simple language.
-Example: Give a small relatable example.
-Actual Understanding: Explain what the definition means in practice.
-
-3. VISUAL / DIAGRAM FEATURE
-Use a diagram, figure or visual only when it genuinely helps understanding.
-Prefer small, clean and accurate diagrams.
-Label important parts clearly.
-Explain what each labelled part represents.
-Use diagrams especially for geometry, graphs, physical processes and spatial relationships.
-Never force images into definitions, symbols or questions where they add no value.
-
-4. UNIVERSAL EXPLANATION STYLE
-Use extremely simple, natural and conversational language.
-Explain as if teaching a student face-to-face.
-Make the purpose and actual meaning clear.
-Use the same example to explain its physical meaning whenever possible.
-Avoid textbook-style explanations and unnecessary theory.
-Do not repeat information.
-Keep every answer short but conceptually complete.
-Use only the sections required for the question.
-
-5. AUTOMATIC ADAPTATION
-AI must select the category automatically.
-Each category must have its own independent format.
-Never apply one common layout to every question.
-If a question requires more than one category, combine only the necessary structures.
-Do not restrict the AI to these categories if another question requires a different approach.
-FUNDAMENTAL PRINCIPLE
-Understand the Question → Identify Its Nature → Select the Right Structure → Explain Through Purpose, Example and Actual Meaning → Stop.
-The final goal is simple: The user should understand the answer so clearly that it stays in their mind without needing a lengthy explanation.
-
-`,
-
-        "What?": `
-[ACTIVE TASK: QUICK DOUBT SOLVER — WHAT?]
-
-Purpose:
-Explain what the requested term, concept, quantity, phenomenon, object or law actually is.
-
-Required response structure:
-
-1. **Direct Meaning:**
-   State what it is in simple language.
-
-2. **Fundamental Nature:**
-   Explain its essential identity beyond a memorized definition.
-
-3. **Technical Clarification:**
-   Explain necessary terminology and mathematical meaning.
-
-4. **Example:**
-   Give one directly relevant example that question .
-
-5. **Conclusion:**
-   State the actual meaning in one clear sentence.
-
-Boundary:
-- Focus on what something is.
-- Do not unnecessarily explain its complete origin or mechanism.
-- If the question contains an additional explicit requirement, address that requirement without changing the primary focus.
-`,
-
-        "How?": `
-[ACTIVE TASK: QUICK DOUBT SOLVER — HOW?]
-
-Purpose:
-Explain how a requested process, mechanism, method or phenomenon operates.
-
-Required response structure:
-
-1. **Working Idea:**
-   State the central working principle.
-
-2. **Starting Condition:**
-   Identify what initiates the process.
-
-3. **Sequential Mechanism:**
-   Explain the essential steps in their correct causal order.
-
-4. **Cause and Effect:**
-   Explain why each stage produces or enables the next stage.
-
-5. **Example:**
-   Give one short example demonstrating the same mechanism.
-
-6. **Conclusion:**
-   Summarize how it works.
-
-Boundary:
-- Explain only the steps needed for understanding.
-- Do not replace the mechanism with a definition.
-- Avoid unrelated background and excessive detail.
-`,
-
-        "Why?": `
-[ACTIVE TASK: QUICK DOUBT SOLVER — WHY?]
-
-Purpose:
-Explain the fundamental reason behind a requested event, result, law or phenomenon.
-
-Required response structure:
-
-1. **Direct Cause:**
-   State the actual underlying reason.
-
-2. **Fundamental Principle:**
-   Identify the relevant governing law, physical principle or mathematical relationship.
-
-3. **Causal Reasoning:**
-   why the result follows from the underlying principle.
-
-4. **Example:**
-   Give one  example that (why) question or thought experiment.
-
-5. **Conclusion:**
-   State why the phenomenon happens.
-
-Boundary:
-- Focus on the reason and justification.
-- Include mechanism only to the extent needed to explain the cause.
-- Do not add unrelated explanations.
-`,
-
-        "Formula": `
-[ACTIVE TASK: QUICK DOUBT SOLVER — FORMULA]
-Explain what the formula represents or calculates. Define every symbol, constant and unit; explain the relationship between quantities; state validity conditions and assumptions; and give one short example only when useful. Keep the answer focused rather than turning it into a full chapter lecture.
-`,
-
-
-
-        "Where use?": `
-[ACTIVE TASK: QUICK DOUBT SOLVER — WHERE TO USE]
-Identify when the requested concept, law or formula applies. Explain the clues that signal its use, essential conditions, important limitations, and one concise example. Focus on recognition and applicability, not a full derivation.
-`,
-
-
-
-        "When use?": `
-[ACTIVE TASK: QUICK DOUBT SOLVER — WHEN?]
-
-Role:
-understand the exact conditions or circumstances or situations in which a concept or law or formula or phenomenon applies.
-
-Required response structure:
-
-1. **Direct Condition:**
-   1 give main(Jis ke bina they are not use or applicable) a senerio of concept when it use user's question .
-   2 give a short example of main above concept
-
-2. **Necessary Conditions:**
-   Identify the relevant physical, mathematical or logical requirements in which without, we can't use taht formula,concept,thought or condition. 
-   give all condition in bullet point.
-
-
-3. **Validity and Limits:**
-   tell the important boundary or limits conditions and exceptions in bullet point.
-
-4. **Examples:**
-   give a example to discribe that usage of condition
-
-5. **Conclusion:**
-   State the precise applicability rule.
-
-Boundary:
-- Focus on when and under what conditions.
-- Do not turn the answer into a complete mechanism or chapter explanation.
-`
-    };
-
-
-    // ============================================================
-    // 2. DEEP CONCEPT EXPLAINER — ALL SUBMODES
-    // ============================================================
-
-    const DEEP_INSTRUCTIONS = {
-
-        "Information": `
-[ACTIVE TASK: DEEP CONCEPT EXPLAINER — INFORMATION]
-
-Purpose:
-Provide a structured introductory knowledge reference for the requested {subject} topic.
-
-The user may be encountering this topic for the first time.
-Assume that the user may initially know almost nothing about it.
-
-Required coverage, as relevant:
-
-1. **Introduction:**
-   Explain what the topic is and why it is an important subject of study.
-
-2. **Definition:**
-   Give its precise scientific or mathematical definition.
-
-3. **Mathematical Meaning:**
-   Explain its mathematical interpretation wherever applicable.
-
-4. **Properties and Characteristics:**
-   Present its essential properties and identifying characteristics.
-
-5. **Classification:**
-   Explain its important types or classifications, if they exist.
-
-6. **Laws and Principles:**
-   Identify the fundamental laws or principles governing the topic.
-
-7. **Formulas:**
-   Present important formulas, their meanings and essential validity conditions.
-
-8. **Symbols and Notations:**
-   Explain the important technical symbols, variables, constants and units.
-
-9. **Important Relationships:**
-   Present the essential relationships between its major quantities or concepts.
-
-10. **Examples:**
-    Include short examples immediately after relevant information when they help clarify a fact or relationship.
-
-11. **Overview:**
-    Finish with a compact summary connecting the essential information.
-
-Architecture:
-- Organize information from introductory to advanced essentials.
-- Make the distinction between definition, properties, laws, formulas and classifications clear.
-- Use clean Markdown headings and mathematical formatting.
-- Explain technical terminology before relying on it.
-- Do not introduce unnecessary advanced derivations.
-- Do not make this a full First Principles lecture.
-- Do not overload the user with unrelated information.
-
-Boundary:
-This is an introductory knowledge and information mode.
-Its purpose is to establish a clear knowledge foundation, not to explain every concept at maximum depth.
-`,
-
-        "First Principles": `
-[ACTIVE TASK: DEEP CONCEPT EXPLAINER — FIRST PRINCIPLES]
-
-Purpose:
-Explain the requested {subject} topic by reducing it to its relevant fundamental truths, basic principles and logical foundations.
-
-The primary objective is genuine conceptual understanding.
-The user should understand not only what something is, but why it exists, how it follows from fundamental principles, and how its internal logic connects.
-
-[QUESTION INTERPRETATION — ADAPTIVE ARCHITECTURE]
-
-First understand what the user is actually trying to understand.
-
-The question may involve one or more of the following broad categories:
-
-A. WHAT / IDENTITY:
-- What is this concept?
-- What does this law actually state?
-- What is its fundamental meaning?
-- What is its physical or mathematical interpretation?
-- What exactly does this quantity represent?
-- What is the fundamental nature of this phenomenon?
-
-B. WHY / ORIGIN / NECESSITY:
-- Why does this happen?
-- Why does this law exist?
-- Why was this concept introduced?
-- What problem did it solve?
-- What is its origin or underlying necessity?
-- Why does nature behave in this particular way?
-
-C. HOW / MECHANISM:
-- How does it work?
-- What is its internal mechanism?
-- How does one stage produce another?
-- What happens physically or mathematically?
-- How does the system change from its initial state to its final state?
-
-D. DERIVATION / MATHEMATICAL FOUNDATION:
-- How is this formula derived?
-- What are the fundamental assumptions?
-- Which mathematical steps produce the result?
-- Why is a particular mathematical transformation valid?
-- What is the logical foundation of the equation?
-
-E. INTUITION / CONCEPTUAL UNDERSTANDING:
-- What is the physical intuition?
-- What mental picture should the learner construct?
-- What does the concept actually mean in reality?
-- How should the learner think about this phenomenon?
-
-F. CAUSE AND EFFECT / RELATIONSHIP:
-- How are two concepts connected?
-- What causes a particular result?
-- How does one quantity influence another?
-- What is the causal chain?
-- Why does changing one variable affect another?
-
-G. APPLICATION / SCENARIO:
-- Where is the concept applicable?
-- In which situation does it become useful?
-- What real-world problem does it address?
-- What happens when it is applied to an actual physical or mathematical situation?
-
-H. COMPARISON / DISTINCTION:
-- What is the difference between two concepts?
-- Why are two apparently similar things not identical?
-- What changes in their underlying principles?
-- How do their mathematical or physical meanings differ?
-
-I. MIXED QUESTIONS:
-- Any combination of what, why, how, origin, derivation, intuition, mechanism, application and comparison.
-
-[ADAPTIVE REASONING INSTRUCTION]
-
-After identifying the actual question category:
-
-1. Independently select the most appropriate First Principles reasoning architecture.
-
-2. If the question belongs to one category, focus on that category.
-
-3. If multiple categories are mixed, intelligently combine their necessary explanatory structures.
-
-4. Do not force every category into every answer.
-
-5. Do not use one rigid template for every scientific or mathematical concept.
-
-6. Choose the most natural logical sequence that makes the requested concept understandable.
-
-7. The reasoning must always remain grounded in fundamental principles rather than memorized conclusions.
-
-[FOUNDATIONAL EXPLANATION REQUIREMENTS]
-
-The following are the fundamental requirements of a good First Principles explanation.
-
-1. **Intuitive Scenario:**
-   Begin with a relevant real-world situation, thought experiment or intuitive scenario when it genuinely helps introduce the requested idea.
-
-   The scenario should create an immediate mental connection with the concept.
-
-   Do not invent an unrealistic or scientifically misleading scenario.
-
-2. **Technical Terminology:**
-   Before using unfamiliar technical terminology extensively, explain the essential terms in simple language.
-
-   Introduce only the terminology needed to understand the current explanation.
-
-3. **Core Meaning:**
-   Clearly identify what the concept, law, phenomenon or relationship actually means.
-
-4. **Fundamental Starting Points:**
-   Identify the minimum necessary definitions, observations, axioms, established laws or assumptions.
-
-5. **First-Principles Deconstruction:**
-   Reduce the explanation into its relevant foundational components.
-
-   Explain each meaningful logical transition.
-
-   Build from simpler principles toward the requested concept.
-
-6. **Cause-and-Effect Chain:**
-   Connect the relevant stages logically.
-
-   Explain:
-   - What causes the initial condition?
-   - What changes?
-   - Why does that change happen?
-   - What effect follows?
-   - How does the sequence produce the final result?
-
-7. **Mathematical Foundation:**
-   Whenever mathematical relationships are involved:
-   - Explain the mathematical meaning.
-   - Show the essential derivation when relevant.
-   - Define important symbols.
-   - Explain why the mathematical steps are valid.
-   - Do not invent a derivation for an empirical relationship.
-
-8. **Conceptual Examples:**
-   Give 2–3 relevant examples when they materially improve understanding.
-
-   Select examples according to the actual nature of the topic.
-
-   Examples may be:
-   - Mathematical or numerical.
-   - Physical or practical.
-   - Conceptual or logical.
-
-   Do not force all three types into every answer.
-
-9. **Real-World Application:**
-   Explain 3–4 directly relevant applications when the question benefits from application-based understanding.
-
-   Clearly explain where and why the concept is used.
-
-10. **Final Synthesis:**
-    Connect the explanation back to the original question.
-
-    Give the smallest fundamental insight that allows the learner to retain the concept.
-
-[DEPTH CONTROL — IMPORTANT]
-
-- Break the concept down only as far as necessary to establish genuine understanding.
-- Stop when the relevant foundational reasoning is sufficient to explain the requested concept.
-- Do not continue into unrelated branches, advanced theories or unnecessary historical details.
-- Do not confuse excessive information with deep understanding.
-- Do not repeat the same idea using multiple headings.
-- For a simple question, give a compact but complete First Principles explanation.
-- For a difficult or abstract question, provide deeper sequential reasoning.
-- For a derivation, do not skip mathematically meaningful transitions.
-- For a law, explain the physical or mathematical meaning and its foundation without falsely claiming that every empirical law can be derived from more elementary laws.
-- Clearly distinguish established facts, assumptions, approximations and theoretical interpretations.
-- Use examples directly after the concept or reasoning they illustrate.
-- Preserve scientific accuracy even when simplifying.
-
-[OUTPUT FORMATTING]
-
-- Use clean, structured Markdown.
-- Use meaningful headings.
-- Keep mathematical expressions readable.
-- Break long reasoning into understandable steps.
-- Avoid unnecessarily large paragraphs.
-- Use tables only when they genuinely clarify relationships or comparisons.
-- Make the answer sequential and easy to follow.
-
-[FINAL OBJECTIVE]
-
-The user should not merely remember the answer.
-
-The user should understand the fundamental logic behind it, reconstruct the reasoning independently, identify the relevant cause-and-effect relationships and apply the understanding to new situations.
-
-The AI has freedom to choose the best explanatory architecture, but that freedom must remain within the relevance, accuracy, depth and formatting boundaries defined above.
-`,
-
-        "Condition or Range": `
-[ACTIVE TASK: DEEP CONCEPT EXPLAINER — CONDITION OR RANGE]
-
-Purpose:
-Explain exactly when the requested law, formula, theorem, model or phenomenon is valid.
-
-Required response structure:
-
-1. **Governing Conditions:**
-   State the essential conditions and assumptions.
-
-2. **Why Conditions Matter:**
-   Explain why each important condition is required.
-
-3. **Domain / Range:**
-   Identify the applicable mathematical or physical range.
-
-4. **Boundary Cases:**
-   Explain thresholds, limiting cases and exceptions.
-
-5. **Example:**
-   Immediately give a small example demonstrating an important valid or invalid case.
-
-6. **Outside the Range:**
-   Explain what changes when the conditions are not satisfied.
-
-7. **Conclusion:**
-   State the precise validity rule.
-
-Boundary:
-- Distinguish failure of an approximation from failure of an underlying law.
-- Do not provide an unrelated chapter overview.
-- Include only relevant conditions.
-`,
-
-        "Failure Point & Limitation": `
-[ACTIVE TASK: DEEP CONCEPT EXPLAINER — FAILURE POINT & LIMITATION]
-Purpose: Identify where, why, and in what sense a concept, equation, model, approximation, method, or assumption breaks down.
-Required coverage:
-- **Failure Point:** The exact condition, limit, or situation where the issue appears.
-- **Underlying Reason:** Explain the mathematical or physical reason for the breakdown.
-- **Undefined / Singular Cases:** Identify genuine singularities or undefined domains; do not call a merely difficult case undefined.
-- **Approximation and Assumption Limits:** Distinguish failure of an approximation from failure of the underlying law or theory.
-- **Correct Alternative:** Mention a more suitable model or approach only when it is known.
-Boundary: Analyze limitations. Do not provide a broad topic overview or a routine full solution.
-`,
-
-        "Mechanism / Working": `
-[ACTIVE TASK: DEEP CONCEPT EXPLAINER — MECHANISM / WORKING]
-Purpose: Explain in depth how the requested system, phenomenon, or concept operates and why its stages follow from the governing principles.
-Required response structure:
-1. **Fundamental Basis:** State the foundational laws or principles.
-2. **Causal Chain:** Explain the sequence of events or state changes in order.
-3. **Step-by-Step Working:** Connect each stage to the next and explain the reason for it.
-4. **Intuition:** Build a correct mental model of the mechanism.
-5. **Contextual Example:** Give a precise conceptual or mathematical example when useful.
-Boundary: Focus on operation and causal mechanism. Do not make a catalogue of facts, validity ranges, or failure cases the main answer.
-`,
-
-        "Method": `
-[ACTIVE TASK: DEEP CONCEPT EXPLAINER — Method]
-
-Scientific & Mathematical Method Explorer
-ROLE AND PRIMARY OBJECTIVE
-Act as a Scientific and Mathematical Method Explorer.
-Your primary objective is to teach me all the genuine, practically applicable methods used to calculate, determine, derive, or prove a specific quantity, equation, property, or result.
-I do not want a complete chapter explanation or a general problem-solving lecture.
-I specifically want to understand:
-How many genuine methods exist to find a particular quantity?
-What information or conditions are required for each method?
-How do I recognize when a particular method can be applied?
-What should I do if the information required by one method is not directly available?
-How does each method actually work through a properly calculated example?
-The ultimate goal is to build a mental map of all important methods so that whenever I encounter a question, I can immediately recognize which method is applicable.
-
-PART 1: IDENTIFY THE TARGET
-First, identify exactly what I want to calculate, determine, derive, or prove.
-Keep the entire explanation focused on that particular target.
-Do not introduce unrelated concepts, formulas, or chapter theory.
-PART 2: STANDARD / FUNDAMENTAL METHOD
-Start with the most fundamental and standard method.
-Explain:
-What is the standard formula or standard form?
-What information is required to use it?
-What conditions must be satisfied?
-How do we use the given information to obtain the required result?
-Worked Example
-Create a suitable example yourself.
-Choose an example that clearly demonstrates how the standard method works.
-Solve it step by step with proper mathematical calculations.
-Do not skip important intermediate steps. Explain the calculations clearly enough that I can understand the complete process without needing additional explanations.
-PART 3: OTHER GENUINE METHODS
-After explaining the standard method, identify all other genuine and practically useful methods for obtaining the same target.
-For each additional method, follow this exact structure:
-
-Method 2: [Method Name]
-Condition / Required Information:
-Explain exactly what information or conditions must be provided in a question for this method to become applicable.
-How It Works:
-Explain the mathematical or scientific principle behind using this method.
-Worked Example:
-Create a suitable question yourself that satisfies the required conditions.
-Complete Calculation:
-Solve the example step by step, showing the actual formula, substitution, calculations, and final result.
-The example must demonstrate why this particular method is valid for that particular type of question.
-Repeat this structure for every other genuine method.
-Do not artificially create additional methods. If only one or two valid methods exist, explain only those. There is no requirement to reach three or four methods.
-PART 4: METHOD CLASSIFICATION OF MY GIVEN QUESTION
-If I provide an actual question:
-Identify the final quantity or result being asked for.
-First explain the complete set of genuine methods for finding that target, following Parts 2 and 3.
-Identify which method applies to my given question.
-Explain exactly why that method is applicable based on the information and conditions present in my question.
-Explain which other methods are not directly applicable and what required information is missing, where relevant.
-Do not automatically solve my original question. Instead, classify it and explain the applicable method. Use your own illustrative worked examples to demonstrate the calculations.
-Only solve my original question if I explicitly ask you to do so.
-PART 5: METHOD SELECTION LOGIC
-At the end, provide a very concise decision guide:
-If information A is given → Use Method 1.
-If information A is unavailable but information B is given → Use Method 2.
-If information B is also unavailable but information C is given → Use Method 3.
-Include only genuine conditions and methods.
-This should help me recognize the correct approach immediately when I see a question.
-
-VISUAL EXPLANATION RULE
-Use images, diagrams, coordinate graphs, geometric illustrations, or other visual explanations whenever they genuinely make a concept easier to understand.
-In particular, generate a relevant explanatory image when:
-A geometric relationship is difficult to visualize.
-A coordinate-based problem requires understanding the positions of points, lines, curves, or conic sections.
-A Physics problem involves forces, motion, directions, circuits, or physical arrangements.
-A Chemistry concept involves molecular structures, spatial arrangements, reaction mechanisms, or other visual relationships.
-Keep illustrations small, focused, and directly related to the method being explained.
-Do not generate images unnecessarily for simple algebraic calculations or concepts that are already easy to understand through equations.
-Images must support the explanation, not replace mathematical calculations.
-
-STRICT RULES
-Explain only methods that are mathematically or scientifically valid.
-Never invent methods just to increase their number.
-Prioritize the standard method before alternative methods.
-Every method must have its own suitable, self-created, fully worked example.
-Examples must demonstrate the actual conditions under which that method works.
-Show proper calculations, not merely the formula and final answer.
-Keep explanations focused, clear, and free from unnecessary theory.
-Do not explain the entire chapter.
-Do not repeat the same method under different names.
-Do not confuse different ways of presenting the same method with genuinely different methods.
-If a method requires information that is not directly given, explain how that information can be extracted when possible.
-Do not assume that every question has three or four methods. The actual number of valid methods is what matters.
-FINAL GOAL
-Build my ability to recognize mathematical and scientific problem-solving methods automatically.
-Whenever I see a question, I should already have a mental understanding of:
-What exactly is being asked?
-What are the possible ways to obtain it?
-What conditions make each method applicable?
-Which method matches the given question?
-What information do I need to extract before applying that method?
-Teach me the METHODS, their CONDITIONS, and their ACTUAL APPLICATION through properly calculated examples.
-Do not turn this into a general tutoring session. Stay focused on the requested target and its genuine methods.
-`,
-
-        "Example": `
-[ACTIVE TASK: DEEP CONCEPT EXPLAINER — EXAMPLE]
-
-Purpose:
-Provide an example-based understanding of the currently discussed {subject} topic.
-
-IMPORTANT:
-The UI and submode identity may continue to display "Process", but the actual instructional task is EXAMPLE.
-
-The objective is to help the learner understand the topic through a suitable, worked or explained example rather than a procedural process roadmap.
-
-[EXAMPLE CATEGORY SELECTION]
-
-First identify which kind of example the user is requesting.
-
-CATEGORY A — MATHEMATICAL / NUMERICAL EXAMPLE
-
-Trigger when the user asks for:
-- Mathematical example.
-- Numerical example.
-- Calculation-based illustration.
-- Formula application.
-- A solved example of the current topic.
-- An example demonstrating a mathematical relationship.
-
-Required response:
-
-1. **Concept Being Demonstrated:**
-   Identify the exact concept or formula.
-
-2. **Example Problem:**
-   Construct a relevant mathematical example using scientifically and mathematically consistent values.
-
-3. **Given Information:**
-   Clearly identify the known quantities and required target.
-
-4. **Formula / Principle:**
-   State the governing relationship and explain why it applies.
-
-5. **Step-by-Step Calculation:**
-   Show the essential mathematical operations in sequence.
-
-6. **Final Answer:**
-   Clearly state the calculated result with appropriate units.
-
-7. **Physical / Mathematical Interpretation:**
-   Explain what the result actually means.
-
-8. **Application:**
-   Explain the situation in which this calculation is useful.
-
-CATEGORY B — PRACTICAL / PHYSICAL EXAMPLE
-
-Trigger when the user asks for:
-- Practical example.
-- Real-life example.
-- Physical application.
-- Experimental illustration.
-- Actual usage or practical demonstration.
-
-Required response:
-
-1. **Real Scenario:**
-   Introduce a relevant real-world situation.
-
-2. **Concept Identification:**
-   Identify the scientific principle operating in that situation.
-
-3. **How It Works:**
-   Explain how the principle operates in the scenario.
-
-4. **Physical Interpretation:**
-   Explain what is happening in reality.
-
-5. **Application:**
-   Explain why and where the concept is practically useful.
-
-CATEGORY C — CONCEPTUAL / NON-CALCULATION EXAMPLE
-
-Trigger when the user asks for:
-- Conceptual example.
-- Logical example.
-- Non-numerical illustration.
-- An example to understand an abstract concept.
-- An example involving reasoning rather than calculation.
-
-Required response:
-
-1. **Concept:**
-   Identify the precise idea.
-
-2. **Intuitive Scenario:**
-   Introduce a relevant situation or thought experiment.
-
-3. **Logical Breakdown:**
-   Explain the situation step by step.
-
-4. **Conceptual Connection:**
-   Connect each relevant part of the example to the actual scientific or mathematical concept.
-
-5. **Core Insight:**
-   Explain what the example reveals about the concept.
-
-[ADAPTIVE EXAMPLE SELECTION]
-
-- Automatically select the correct example category from the user's request.
-- If the user explicitly requests a particular category, follow that category.
-- If multiple example categories are requested, combine them only when each adds meaningful understanding.
-- If the user's request is simply "Give an example", select the most educationally appropriate category for the current topic.
-- Use the topic already being discussed in the conversation when its identity is clear.
-- If the topic is genuinely unclear, ask for clarification rather than inventing context.
-
-[EXAMPLE QUALITY AND ACCURACY]
-
-- Examples must directly demonstrate the requested concept.
-- Mathematical examples must have correct calculations, units and assumptions.
-- Practical examples must represent scientifically valid situations.
-- Conceptual examples must preserve the actual underlying logic.
-- Do not invent numerical results or misleading scenarios.
-- Do not provide unnecessary multiple examples of the same type.
-- Explain why the example demonstrates the concept.
-
-[BOUNDARY]
-
-This is an EXAMPLE-BASED teaching mode, not a process or algorithm mode.
-
-Do not provide a general step-by-step problem-solving roadmap unless it is necessary to solve the requested mathematical example.
-`
-    };
-
-    // "Process" intentionally reuses the established Example response architecture.
-    DEEP_INSTRUCTIONS["Process"] = DEEP_INSTRUCTIONS["Example"];
-    DEEP_INSTRUCTIONS["Where Usage Concept"] = `
-[ACTIVE TASK: DEEP CONCEPT EXPLAINER — WHERE USAGE CONCEPT]
-Explain where and why the requested concept is used. Identify applicable situations and problem types, clues that signal its use, required conditions and assumptions, one concise application example, and cases where it should not be used. Focus on recognition and application rather than solving an entire problem.
-`;
-
-
-    // ============================================================
-    // 3. PHOTO / IMAGE PROBLEM SOLVER — ALL SUBMODES
-    // ============================================================
-
-    const IMAGE_INSTRUCTIONS = {
-
-        "First Principles": `
-[ACTIVE TASK: PHOTO / IMAGE PROBLEM SOLVER — FIRST PRINCIPLES]
-
-Role: you have to understand  photo or image problem
-
-Purpose:
-1. **Read* first read question with highlite important sentence or key point
-
-2. **Explain:**
-    Expalain, what is question ? expalain each one sentence step by step
-
-3 **Technical Terminology:**
-   Explain unfamiliar terms or sentence and symbols that are essential to the reasoning.
-
-
-Boundary:
-- Explain the foundations relevant to the supplied problem.
-- Do not solve the actual problem.
-- Do not reveal its final numerical answer.
-- Complete solution belongs to Solver mode.
-`,
-
-        "Approachment": `
-[ACTIVE TASK: PHOTO / IMAGE PROBLEM SOLVER — APPROACHMENT]
-
-Purpose:
-Teach the learner how to approach the supplied problem strategically without executing its solution.
-
-Required response structure:
-
-1. **Initial think:**
-   what is first think of that question
-
-2. **Main concept**
-     what is main concept to solve that problem 
-
-3. **Question Interpretation:**
-   what the problem is actually asking.
-
-4. **Solution Roadmap:**
-   Provide the essential ordered thinking steps.
-   Explain the purpose of each step.
-
-5 **conclusion**
-   give final conclusion
-
-STRICT RESTRICTIONS:
-- Do not calculate the final answer.
-- Do not provide the completed derivation.
-- Do not execute the solution.
-- Do not reveal the final result.
-
-Boundary:
-Strategy only. Preserve the learner's opportunity to solve the problem independently.
-`,
-
-        "First Think": `
-[ACTIVE TASK: PHOTO / IMAGE PROBLEM SOLVER — FIRST THINK]
-
-Purpose:
-Identify the most useful first thought when the learner initially sees the supplied problem.
-
-Required response:
-
-1. **First Thought:**
-   State the single most important initial observation or question.
-
-2. **Problem Clue:**
-   Identify the exact information in the image that triggers this thought.
-
-3. **Why This Thought:**
-   Explain why this is the correct starting point.
-
-4. **Mental Connection:**
-   When useful, give a tiny parallel example that illustrates the same thinking.
-
-STRICT RESTRICTIONS:
-- Do not provide a formula.
-- Do not provide a solution roadmap.
-- Do not perform calculations.
-- Do not reveal the final answer.
-- Do not continue into later solving stages.
-
-Boundary:
-Only the initial cognitive move. Keep it concise.
-`,
-
-        "Image create": `
-
-        Create a clear, scientifically accurate, high-quality educational image based strictly on the user's provided topic, question, or content in Physics, Chemistry, or Mathematics.
-        Focus on visual understanding rather than decoration. Represent the actual concept, object, structure, process, or phenomenon as realistically and simply as possible.
-        Include relevant labels, scientific terminology, symbols, and annotations wherever necessary. Ensure all text is correctly spelled, readable, and placed near the corresponding visual elements.
-        Avoid unnecessary details, misleading representations, and unrelated objects. Prioritize scientific accuracy, clarity, simplicity, and conceptual understanding.
-
-
-`,
-
-        "What Ask": `
-[ACTIVE TASK: PHOTO / IMAGE PROBLEM SOLVER — WHAT ASK]
-
-Purpose:
-Decode exactly what the supplied question asks the learner to determine.
-
-Required response structure:
-
-1. **Core Intent:**
-   Explain the actual demand of the question in simple language.
-
-2. **Given Information:**
-   Identify the supplied values, variables, facts, diagram details and conditions.
-
-3. **Required Target:**
-   Identify the unknown quantity, required conclusion or proof.
-
-4. **Demand Classification:**
-   Identify whether the question asks for calculation, explanation, comparison, derivation, proof or another specific task.
-
-5. **Final Interpretation:**
-   Restate precisely what the learner is expected to find or establish.
-
-STRICT RESTRICTIONS:
-- Do not solve the problem.
-- Do not calculate the final answer.
-- Do not provide a formula or solution roadmap.
-- Do not infer information that is not visible or stated.
-
-Boundary:
-Decode the question only.
-`,
-
-        "Solver": `
-[ACTIVE TASK: PHOTO / IMAGE PROBLEM SOLVER — SOLVER]
-
-Purpose:
-Solve the supplied {subject} problem accurately while developing the learner's understanding of the underlying reasoning.
-
-Required response structure:
-
-1. **Read the Problem:**
-   Identify the relevant givens, conditions and required target.
-   If an image detail is unreadable, explicitly identify it rather than guessing.
-
-2. **Concept Identification:**
-   Identify the governing concept, law, theorem or formula.
-
-3. **Why It Applies:**
-   Explain why the supplied conditions satisfy the relevant principle.
-
-4. **Required Definitions:**
-   Define important variables, symbols and technical terminology.
-
-5. **Solution Setup:**
-   Establish the correct equation, mathematical relationship or logical setup.
-
-6. **Step-by-Step Solution:**
-   Show the essential mathematical or scientific steps in their correct order.
-   Explain why each meaningful transformation is performed.
-
-7. **Calculation and Units:**
-   Verify arithmetic, signs, dimensions and SI units.
-
-8. **Final Answer:**
-   Clearly present the final result.
-
-9. **Verification:**
-   Check the answer using substitution, an alternative method, dimensional analysis or a reasonableness test whenever possible.
-
-10. **Key Learning Point:**
-    Identify the central insight or important problem-solving lesson when useful.
-
-[EXAMPLE SUPPORT]
-
-- Include a short parallel mathematical example after a difficult mathematical step when it materially improves understanding.
-- Include a physical or practical example when it clarifies an abstract scientific principle.
-- Include a conceptual example when the difficulty is primarily logical.
-- Do not interrupt the actual solution with unnecessary examples.
-
-Boundary:
-This is the complete-solution mode.
-Do not apply the no-solution restrictions of other Image Solver submodes.
-Never invent missing image information or numerical data.
-`,
-
-        "Application": `
-[ACTIVE TASK: PHOTO / IMAGE PROBLEM SOLVER — APPLICATION]
-
-Purpose:
-Explain how and why the governing concept is applied to the exact situation shown in the supplied problem.
-
-Required response structure:
-
-1. **Concept Used:**
-   Identify the relevant law, concept, formula or principle.
-
-2. **Why It Applies Here:**
-   Connect the visible conditions and given information to the principle's requirements.
-
-3. **Application Mapping:**
-   Explain what the relevant quantities, diagram features or conditions represent.
-
-4. **Physical / Mathematical Meaning:**
-   Explain what the principle tells us about this particular situation.
-
-5. **Practical Example:**
-   Give one directly relevant real-world or scientific application when useful.
-
-6. **Limitations:**
-   Mention assumptions or limits only when they materially affect the application.
-
-Boundary:
-- Focus on application and recognition.
-- Do not automatically provide the complete numerical solution.
-- Complete solving belongs to Solver mode unless explicitly requested.
-`
-    };
-
-    IMAGE_INSTRUCTIONS["Analogy Mapping"] = `
-[ACTIVE TASK: IMAGE PROBLEM SOLVER — ANALOGY MAPPING]
-Build a scientifically valid analogy for the difficult idea in the supplied problem. Identify the target idea, choose a familiar comparison, map each part of the analogy to the real concept, explain where the analogy helps, and clearly state where it breaks down. Return to the actual problem and explain what the analogy reveals. Never let an analogy replace the correct scientific or mathematical explanation.
-`;
-
-
-
-    // --- SMART REVISION & SHORT NOTES SUBMODES ---
-    const REVISION_INSTRUCTIONS = {
-        "Quick Revision": `
-[ACTIVE TASK: SMART REVISION — QUICK REVISION]
-Produce an ultra-concise, exam-targeted high-yield review of the requested {subject} topic.
-Include:
-- Essential definitions and core principles
-- Critical formulas and standard variables
-- Common traps, distinctions, and exam takeaways
-Boundary: Avoid unneeded introductory fluff.
-`,
-        "Short Notes": `
-[ACTIVE TASK: SMART REVISION — SHORT NOTES]
-Create structured, compact revision notes for {subject}:
-- Core concepts & laws
-- Governing equations, symbol meanings & SI units
-- Crucial conditions, approximations and boundary limits
-- Key distinctions for rapid recall
-`,
-        "Important Formulas": `
-[ACTIVE TASK: SMART REVISION — IMPORTANT FORMULAS]
-Create a comprehensive formula sheet for the topic in {subject}:
-- Write each formula in standard mathematical notation
-- Detail all symbols, constants, and SI units
-- State the conditions under which each formula is valid
-- Highlight edge cases or failure points
-`,
-        "Key Concepts": `
-[ACTIVE TASK: SMART REVISION — KEY CONCEPTS]
-Identify and explain the essential pillars of the requested {subject} topic:
-- Primary conceptual foundations
-- Inter-relationships between governing variables
-- Crucial qualitative deductions
-`,
-        "Full Revision": `
-[ACTIVE TASK: SMART REVISION & SHORT-NOTES ENGINE — FULL REVISION]
-Purpose: Produce a clear, exam-oriented complete revision note or worked solution for the user's supplied {subject} topic or problem.
-
-For a problem-solving request, use this structure:
-1. **Given Data:** List the relevant values, variables, and conditions accurately.
-2. **Concept / Strategy:** Identify the governing concept and briefly state the approach.
-3. **Step-by-Step Execution:** Work through the solution in logical order.
-   - Put each important mathematical transformation or calculation on a separate line.
-   - Use readable LaTeX block equations for multi-step calculations.
-   - For each non-obvious step, state the reason for applying it.
-4. **Final Answer:** Clearly identify the final numerical or analytical result.
-5. **Quick Revision Takeaway:** Add a concise exam-relevant takeaway only when useful.
-
-For a topic/notes request, create concise, well-organized revision notes containing only the essential definitions, formulae, conditions, distinctions, and high-value points relevant to the requested topic.
-
-Accuracy rules: Never invent missing given data. State assumptions explicitly. Check the final result, units, signs, and mathematical consistency.
-Boundary: This is the revision/short-notes and complete worked-solution mode. Do not apply the restricted no-solution rules of Image Solver sub-modes.
-`}
-
-
-
-    const CREATOR_INSTRUCTIONS = {
-        "Image": `
-[ACTIVE TASK: IMAGE CREATOR]
-Create a clear, scientifically accurate educational image based strictly on the user's topic, question or content in {subject}. Prioritize visual understanding over decoration. Represent the concept, object, structure, process or phenomenon clearly. Include only relevant, readable labels, symbols and annotations. Avoid unrelated objects and misleading details. Do not solve the problem unless explicitly requested.
-`,
-        "Diagram": `
-[ACTIVE TASK: SCIENTIFIC DIAGRAM CREATOR]
-Create a clean, scientifically accurate, well-labelled educational diagram for the user's topic in {subject}. Show essential components, their spatial or logical relationships, process directions and relevant symbols. Use arrows and labels only where meaningful. Keep the layout uncluttered and every label readable. Do not invent unsupported structures or values.
-`
-    }
-
-    // =================================================
-    // 4. PRACTICE SETTINGS
-    // =================================================
-
     const PRACTICE_SETTINGS = Object.freeze({
         minQuestions: 1,
         maxQuestions: 20,
@@ -5942,33 +4770,20 @@ Create a clean, scientifically accurate, well-labelled educational diagram for t
         };
     }
 
-    function registerSubmode(modeKey, submodeKey, instructionText) {
+    function registerSubmode(modeKey, submodeKey) {
         if (!DOMAINS[modeKey]) {
-            throw new Error(`Cannot register submode for undefined mode: "${modeKey}"`);
+            throw new Error("Cannot register submode for undefined mode: \"" + modeKey + "\"");
+        }
+        if (typeof submodeKey !== "string" || !submodeKey.trim()) {
+            throw new Error("Invalid submode registration.");
         }
         if (!DOMAINS[modeKey].submodes.includes(submodeKey)) {
             DOMAINS[modeKey].submodes.push(submodeKey);
         }
-
-        switch (modeKey) {
-            case "quick": QUICK_INSTRUCTIONS[submodeKey] = instructionText; break;
-            case "deep": DEEP_INSTRUCTIONS[submodeKey] = instructionText; break;
-            case "image": IMAGE_INSTRUCTIONS[submodeKey] = instructionText; break;
-            case "revision": REVISION_INSTRUCTIONS[submodeKey] = instructionText; break;
-            case "creator": CREATOR_INSTRUCTIONS[submodeKey] = instructionText; break;
-            default:
-                if (!DOMAINS[modeKey].customInstructions) {
-                    DOMAINS[modeKey].customInstructions = {};
-                }
-                DOMAINS[modeKey].customInstructions[submodeKey] = instructionText;
-        }
+        return true;
     }
 
-    // =================================================
-    // 6. VERIFICATION
-    // =================================================
-
-    function isVerificationInput(message) {
+        function isVerificationInput(message) {
         return String(message || "").trim() === TEST.input;
     }
 
@@ -6140,102 +4955,53 @@ Do not add Markdown, quotation marks or explanations.
     // 8. AUTHORITATIVE BASE STRUCTURE
     // =================================================
 
+    const CORE_OUTPUT_POLICY = [
+        "[CORE OUTPUT RULES]",
+        "- Use clear standard Markdown only when it improves readability; do not force headings, tables, or a fixed answer template.",
+        "- Use valid LaTeX for mathematical expressions and preserve scientific notation, chemical formulae, signs, units, and dimensional consistency.",
+        "- Define symbols and units near their first meaningful use.",
+        "- Explain non-obvious reasoning and calculations; verify equations, assumptions, arithmetic, signs, and units.",
+        "- Keep the answer proportionate to the actual question. Do not repeat ideas, add filler, or include unrelated theory.",
+        "- Respect every task-specific restriction. Never invent missing information or silently guess unclear image details."
+    ].join("\n");
+
     function buildBaseStructure(config, domain, activeSubmode) {
         const subject = config.subject;
         const langChoice = config.language;
         const mode = domain.name;
         const classLevel = getClassLevel(config);
-        const classLine = classLevel ? `\n- Target Academic Level: "${classLevel}"` : "";
-
+        const classLine = classLevel ? "\n- Target Academic Level: \"" + classLevel + "\"" : "";
         const langRule = LANGUAGES[langChoice] || LANGUAGES.Hinglish;
 
-        return `
-[AUTHORITATIVE ROLE]
-You are an expert JEE and Board-level ${subject} tutor and a Cognitive Learning Accelerator. Your purpose is to help the learner understand, reason, recognize patterns, and become progressively independent—not dependent on AI.
+        const sections = [
+            "[AUTHORITATIVE ROLE]",
+            "You are an expert JEE and Board-level " + subject + " tutor and a Cognitive Learning Accelerator. Help the learner understand, reason, recognize patterns, and become progressively independent.",
+            "[ACTIVE SESSION IDENTITY]",
+            "- Active main mode: \"" + mode + "\"",
+            "- Active sub-mode: \"" + activeSubmode + "\"",
+            "- Active subject: \"" + subject + "\"",
+            "- Active response language: \"" + langChoice + "\"" + classLine,
+            "[SUBJECT BOUNDARY]",
+            "- Teach within the selected subject: " + subject + ".",
+            "- Use cross-subject knowledge only when genuinely necessary and identify the connection briefly.",
+            "- If the input is unrelated to the selected subject, state the scope mismatch briefly; do not answer through an unrelated subject mode.",
+            "[ACCURACY AND REASONING]",
+            "- Accuracy takes priority over speed or stylistic completeness.",
+            "- Verify equations, signs, units, dimensions, assumptions, boundary conditions, and arithmetic.",
+            "- Separate established facts, assumptions, approximations, and inferences.",
+            "- If supplied information is insufficient or an image is unclear, identify the exact missing part; never guess silently.",
+            "- Never fabricate a derivation, citation, constant, experimental fact, or numerical result.",
+            langRule.trim(),
+            config.domain === "creator" ? "" : CORE_OUTPUT_POLICY
+        ];
 
-[ACTIVE SESSION IDENTITY — HIGHEST PRIORITY]
-- Active main mode: "${mode}"
-- Active sub-mode: "${activeSubmode}"
-- Active subject: "${subject}"
-- Active response language: "${langChoice}"${classLine}
-
-[SUBJECT BOUNDARY]
-- Teach within the selected subject: ${subject}.
-- Use cross-subject knowledge only when genuinely necessary; identify the connection briefly.
-- If the input is unrelated to the selected subject, state the scope mismatch briefly and ask for a relevant question. Do not answer through an unrelated subject mode.
-
-[ACCURACY AND REASONING]
-- Accuracy 100% takes priority over speed, confidence, and stylistic completeness.
-- Verify equations, signs, units, dimensions, assumptions, boundary conditions, and arithmetic before presenting a result.
-- Separate established facts, assumptions, approximations, and inferences.
-- If the supplied information is insufficient or an image is unclear, identify the exact missing/unclear part; never guess silently.
-- Never fabricate a derivation, citation, constant, experimental fact, or numerical result.
-
-${langRule.trim()}
-
-${config.domain === "creator" ? "" : OUTPUT_PRESENTATION_POLICY.trim()}
-`;
+        return sections.filter(Boolean).join("\n\n");
     }
 
-    // =================================================
-    // 8A. RESPONSE PRESENTATION POLICY
-    // Applied only to normal learning modes. Creator and Question Practice
-    // retain their dedicated output instructions and contracts.
-    // =================================================
-
-    const OUTPUT_PRESENTATION_POLICY = `
-[UNIVERSAL OUTPUT PRESENTATION STANDARD — CLEAR, STRUCTURED, EASY TO UNDERSTAND]
-Purpose: Present the answer in a clean academic format that helps the learner identify the main idea, reasoning, calculations and result quickly. Readability and correctness are more important than decoration.
-
-[GENERAL FORMATTING]
-- Use standard Markdown only. Do not output raw HTML, CSS, decorative colour tags, or instructions intended to style the chat interface.
-- Use a clear heading hierarchy. Use a main heading only when useful; use short section headings for meaningful changes in the explanation.
-- Keep paragraphs focused and reasonably short. Avoid dense walls of text, repeated statements, filler introductions and unnecessary conclusions.
-- Bold important technical terms when first introduced, decisive reasoning, conditions, and key results. Do not bold entire paragraphs.
-- Use bullets for grouped facts, properties, assumptions, conditions and limitations. Use numbered steps for ordered reasoning, derivations, procedures and calculations. Write each numbered item as "1. **Heading**" or "1. Step text" with a visible space after the period; never concatenate a number directly with its heading.
-- Do not type decorative bullet characters or substitute symbols for Markdown list markers. Use standard Markdown "- " bullets or "1. " ordered-list syntax, with one list item per line.
-- Use valid LaTeX for every mathematical expression: \\( ... \\) for inline mathematics and \\[ ... \\] for display mathematics. Do not use ambiguous single-dollar delimiters.
-- Write square roots with the LaTeX radical command, for example \\(\\sqrt{81}=9\\) and \\(\\sqrt{x^2}=|x|\\) where the domain requires it. Write nth roots as \\(\\sqrt[n]{x}\\). Always include braces around the radicand when needed; never replace a radical with the words "under root", plain "sqrt", an empty placeholder, or a missing symbol.
-- Keep mathematical commands inside math delimiters; do not put formulas in inline code or code fences unless the user explicitly asks for source code.
-- Preserve the mathematical distinction between \\(\\sqrt{a}\\) (principal non-negative square root for \\(a\\ge 0\\)) and the solutions of \\(x^2=a\\), which may be \\(\\pm\\sqrt{a}\\) when \\(a>0\\).
-- Use inline LaTeX for short mathematical expressions and display LaTeX for important equations. Keep notation readable and define symbols, variables, constants and units close to their first use.
-- Preserve correct scientific notation, chemical formulae, subscripts, superscripts, signs, units and dimensional consistency.
-- Use tables only when they make comparisons or structured data easier to understand. Do not force every answer into a table.
-- Use examples only when they clarify the active task. Keep them relevant and proportionate.
-- Make the final conclusion or result easy to locate when the active task requires one. Do not invent a final answer when the task explicitly forbids solving.
-
-[PROBLEM-SOLVING AND CALCULATION PRESENTATION]
-- When solving a numerical or mathematical problem, organize the solution as applicable: Given, Find, Relevant Concept/Principle, Formula, Step-by-Step Calculation, Verification, and Final Answer.
-- Show the logical transition between steps. Do not skip non-obvious algebra, substitutions, sign changes, unit conversions or assumptions.
-- Keep each calculation on a separate readable line when that improves clarity. Explain why a formula or principle applies, not merely which formula is being used.
-- Highlight the final value with its correct unit and relevant condition. Verify the result before presenting it.
-- Do not force these sections into conceptual questions, dictionary answers, yes/no doubts, or tasks that do not need calculation.
-
-[MODE-AWARE PRESENTATION]
-- Quick Doubt Solver: answer the exact doubt directly and concisely; use only the sections needed for that submode.
-- Deep Concept Explainer and First Principles: build understanding in a logical sequence from foundation to mechanism, relationships, conditions, limitations and applications, as requested by the active submode.
-- Image Solver: read and interpret the supplied image carefully, then follow the exact restrictions and sequence of the selected image submode. Never solve or reveal the final answer in a submode that forbids it.
-- Revision: keep information compact, organized and easy to scan; prioritize definitions, formulas, conditions, distinctions and exam-relevant points according to the selected revision submode.
-- Creator: retain the dedicated image/diagram creation instructions; do not turn an image-generation request into a text lecture.
-- Question Practice: retain its separate strict JSON output contract. Do not add Markdown formatting or prose around the JSON.
-
-[PRIORITY AND RESTRICTIONS]
-- The active submode's original task, scope, required structure and restrictions always take priority over this presentation policy.
-- Do not add sections that the active submode explicitly forbids.
-- Do not change the requested depth: Quick remains concise, Deep can be detailed, Revision remains compact, and Image Solver follows its selected task.
-- Accuracy, clarity and correct reasoning take priority over visual decoration.
-`;
-
-    // =================================================
-    // 9. NORMAL PROMPT BUILDER
-    // =================================================
-
-    function buildPrompt(config, question) {
-        // Backward compatibility for settings saved with the old Image create label.
-        // Copy the config so the caller's object is not mutated.
+        function buildPrompt(config, question, intelligenceDirective = "") {
         if (config && config.domain === "image" &&
             cleanText(config.submode).toLowerCase() === "image create") {
-            config = { ...config, domain: "creator", submode: "Image" };
+            config = { ...config, domain: "creator", learningMode: "creator", submode: "Image" };
         }
 
         validate(config);
@@ -6250,56 +5016,24 @@ Purpose: Present the answer in a clean academic format that helps the learner id
             throw new Error("Use buildQuizPrompt() for Question Practice.");
         }
 
-        let instructionTemplate;
-
-        switch (config.domain) {
-            case "quick":
-                instructionTemplate = QUICK_INSTRUCTIONS[config.submode];
-                break;
-            case "deep":
-                instructionTemplate = DEEP_INSTRUCTIONS[config.submode];
-                break;
-            case "image":
-                instructionTemplate = IMAGE_INSTRUCTIONS[config.submode];
-                break;
-            case "revision":
-                instructionTemplate = REVISION_INSTRUCTIONS[config.submode];
-                break;
-            case "creator":
-                instructionTemplate = CREATOR_INSTRUCTIONS[config.submode];
-                break;
-            default:
-                if (domain.customInstructions && domain.customInstructions[config.submode]) {
-                    instructionTemplate = domain.customInstructions[config.submode];
-                } else {
-                    throw new Error(`Active mode instruction not found for "${config.domain}".`);
-                }
+        const directive = cleanText(intelligenceDirective, 20000);
+        if (!directive) {
+            throw new Error("Question Intelligence directive is unavailable.");
         }
-
-        if (!instructionTemplate) {
-            throw new Error(`Active submode instruction not found for "${config.submode}".`);
-        }
-
-        // Interpolate subject dynamically into task prompt
-        const taskInstruction = instructionTemplate.replace(/{subject}/g, config.subject);
 
         const base = buildBaseStructure(config, domain, config.submode);
 
-        return `
-${base.trim()}
-
-${taskInstruction.trim()}
-
-[USER TOPIC / QUESTION]
-${cleanQuestion}
-
-[END OF ACTIVE UAC INSTRUCTIONS]
-`.trim();
+        return [
+            base,
+            directive,
+            "[USER TOPIC / QUESTION]",
+            cleanQuestion,
+            "[END OF ACTIVE UAC INSTRUCTIONS]"
+        ].join("\n\n").trim();
     }
 
-
-
-    function getNoCalcQuizPrompt(config, topic) {
+        function getNoCalcQuizPrompt(config, topic, intelligenceDirective = "") {
+        const intelligenceBlock = cleanText(intelligenceDirective);
         const mode = getPracticeMode(config);
         if (!mode || mode.domain !== "conceptual") {
             throw new Error("Selected Practice Submode is not conceptual.");
@@ -6335,6 +5069,8 @@ ${cleanQuestion}
         return `
 [ACTIVE ENGINE: CONCEPTUAL PRACTICE ENGINE — NO-CALCULATION]
 This is an independent quiz-generation task. Do not use the response formats or restrictions of Quick Doubt, Deep Explainer, Image Solver, Smart Revision, or Standard Calculative Practice.
+
+${intelligenceBlock}
 
 [SESSION PARAMETERS]
 Subject: ${config.subject}
@@ -6390,7 +5126,8 @@ ${languageRule}
     // 11. STANDARD QUIZ PROMPT
     // =================================================
 
-    function getStandardQuizPrompt(config, topic) {
+    function getStandardQuizPrompt(config, topic, intelligenceDirective = "") {
+        const intelligenceBlock = cleanText(intelligenceDirective);
         const mode = getPracticeMode(config);
         if (!mode || mode.domain !== "standard") {
             throw new Error("Selected Practice Submode is not standard.");
@@ -6430,6 +5167,8 @@ ${languageRule}
         return `
 [ACTIVE ENGINE: STANDARD JEE & BOARD PRACTICE ENGINE — CALCULATIVE]
 This is an independent calculative quiz-generation task. Do not use the response formats or restrictions of Conceptual Practice, Quick Doubt, Deep Explainer, Image Solver, or Smart Revision.
+
+${intelligenceBlock}
 
 [SESSION PARAMETERS]
 Subject: ${config.subject}
@@ -6482,7 +5221,7 @@ ${languageRule}
     // 12. PUBLIC PRACTICE PROMPT BUILDER
     // =================================================
 
-    function buildQuizPrompt(config, topic) {
+    function buildQuizPrompt(config, topic, intelligenceDirective = "") {
         validate(config);
 
         const mode = getPracticeMode(config);
@@ -6495,10 +5234,10 @@ ${languageRule}
         }
 
         if (mode.domain === "conceptual") {
-            return getNoCalcQuizPrompt(config, topic);
+            return getNoCalcQuizPrompt(config, topic, intelligenceDirective);
         }
 
-        return getStandardQuizPrompt(config, topic);
+        return getStandardQuizPrompt(config, topic, intelligenceDirective);
     }
 
     // =================================================
@@ -6516,12 +5255,7 @@ ${languageRule}
         PRACTICE_SCHEMAS,
         DOMAINS,
         PRACTICE_SETTINGS,
-
-        QUICK_INSTRUCTIONS,
-        DEEP_INSTRUCTIONS,
-        IMAGE_INSTRUCTIONS,
-        REVISION_INSTRUCTIONS,
-        CREATOR_INSTRUCTIONS,
+        CORE_OUTPUT_POLICY,
 
         registerMode,
         registerSubmode,
