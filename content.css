@@ -1346,3 +1346,159 @@ message-content .markdown mark {
     margin-block: 1.35em .65em !important;
     line-height: 1.4 !important;
 }
+
+
+/* =========================================================
+   25. UAC PREMIUM SCIENTIFIC LEARNING PRESENTATION
+   CSS-only visual layer. Existing JavaScript, prompts, modes,
+   validators, quiz logic and feature behavior remain untouched.
+========================================================= */
+
+:root {
+    --uac-premium-mint: #79dcc2;
+    --uac-premium-yellow: #ffdf70;
+    --uac-premium-blue: #82b8ff;
+    --uac-premium-note-bg: #302a1b;
+    --uac-premium-note-border: #b8943c;
+    --uac-premium-note-text: #fff0c5;
+    --uac-premium-remember-bg: #332126;
+    --uac-premium-remember-border: #a65361;
+    --uac-premium-remember-text: #ffe5e7;
+    --uac-premium-formula-bg: #1b3038;
+}
+
+/* Every rendered heading level uses the same mint identity. */
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--uac-premium-mint) !important;
+    font-weight: 800 !important;
+    line-height: 1.38 !important;
+    letter-spacing: .005em;
+    text-wrap: pretty;
+    margin-block: 1.2em .58em !important;
+}
+
+/* Bold terminology receives the requested yellow emphasis.
+   Explicit <mark> remains the preferred narrow phrase highlight. */
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown strong,
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown b {
+    color: var(--uac-premium-yellow) !important;
+    font-weight: 800 !important;
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown mark {
+    color: #172019 !important;
+    background: var(--uac-premium-yellow) !important;
+    border-radius: 4px;
+    padding: .08em .28em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+/* Supporting list markers are blue; list text stays readable. */
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(ul, ol) {
+    padding-inline-start: 1.65em !important;
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown li::marker {
+    color: var(--uac-premium-blue) !important;
+    font-weight: 800 !important;
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown li {
+    padding-inline-start: .28em !important;
+    margin-block: .4em !important;
+    line-height: 1.72 !important;
+}
+
+/* Premium Important Note: use a Markdown blockquote for this callout. */
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown blockquote {
+    background: var(--uac-premium-note-bg) !important;
+    color: var(--uac-premium-note-text) !important;
+    border: 1px solid var(--uac-premium-note-border) !important;
+    border-left: 4px solid var(--uac-premium-yellow) !important;
+    border-radius: 11px !important;
+    padding: 13px 16px !important;
+    margin: 1.15em 0 !important;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, .16);
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown blockquote p {
+    color: var(--uac-premium-note-text) !important;
+    margin: .35em 0 !important;
+}
+
+/* Dedicated Remember styling is available when the rendered markup
+   carries a semantic class or data attribute. CSS cannot infer a
+   callout's meaning from its text content alone. */
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(.uac-remember, [data-uac-callout="remember"]) {
+    background: var(--uac-premium-remember-bg) !important;
+    color: var(--uac-premium-remember-text) !important;
+    border: 1px solid var(--uac-premium-remember-border) !important;
+    border-left: 4px solid #ff9188 !important;
+    border-radius: 11px !important;
+    padding: 13px 16px !important;
+    margin: 1.15em 0 !important;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, .16);
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(.uac-remember, [data-uac-callout="remember"]) :is(p, strong, b) {
+    color: var(--uac-premium-remember-text) !important;
+}
+
+/* Semantic Important Note hook for renderers that provide the class. */
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(.uac-important-note, [data-uac-callout="important"]) {
+    background: var(--uac-premium-note-bg) !important;
+    color: var(--uac-premium-note-text) !important;
+    border: 1px solid var(--uac-premium-note-border) !important;
+    border-left: 4px solid var(--uac-premium-yellow) !important;
+    border-radius: 11px !important;
+    padding: 13px 16px !important;
+    margin: 1.15em 0 !important;
+}
+
+/* Formula surfaces: style already-rendered display mathematics only. */
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(mjx-container[display="true"], .katex-display) {
+    background: var(--uac-premium-formula-bg) !important;
+    border: 1px solid #29434b !important;
+    border-radius: 10px !important;
+    padding: .7em .85em !important;
+    margin: 1em 0 !important;
+    color: #f3f7f5 !important;
+}
+
+/* Scientific SVG diagrams remain responsive and visually contained. */
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown svg {
+    max-width: 100% !important;
+    height: auto;
+    vertical-align: middle;
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(figure, .uac-diagram) {
+    max-width: 100%;
+    margin: 1em auto !important;
+    text-align: center;
+}
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown figcaption {
+    color: var(--uac-response-muted, #c0d0c9) !important;
+    font-size: .86em;
+    line-height: 1.5;
+    margin-top: .45em;
+}
+
+/* Optional final-calculation emphasis; never forces a calculation section. */
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(.uac-calculation, [data-uac-section="calculation"]) {
+    background: var(--uac-premium-formula-bg) !important;
+    border: 1px solid #36545c !important;
+    border-radius: 10px !important;
+    padding: 12px 15px !important;
+    margin: 1em 0 !important;
+}
+
+/* Preserve the single-column reading flow on narrow screens. */
+@media (max-width: 600px) {
+    :where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(blockquote, .uac-remember, .uac-important-note, [data-uac-callout]) {
+        padding: 11px 12px !important;
+        border-radius: 9px !important;
+    }
+}
