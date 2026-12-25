@@ -6,7 +6,7 @@
         return;
     }
 
-    const VERSION = "1.0.0";
+    const VERSION = "2.0.0";
 
     const MODE_PROFILES = Object.freeze({
         quick: Object.freeze({
@@ -292,88 +292,104 @@
         return Boolean(profiles && profiles[sub]);
     }
 
+    // Session-local compact signals only; never retain a full conversation transcript.
+    const LEARNER_CONTEXT = [];
+    const CONTEXT_TTL = 45 * 60 * 1000;
+    const CONTEXT_LIMIT = 8;
+
+    function normalizeTokens(value) {
+        return cleanText(value, 1800).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ")
+            .split(/\s+/).filter(token => token.length > 2);
+    }
+    function similarity(a,b) {
+        const left=new Set(normalizeTokens(a)),right=new Set(normalizeTokens(b));
+        if(!left.size||!right.size)return 0;
+        let common=0;left.forEach(token=>{if(right.has(token))common++;});
+        return common/(left.size+right.size-common);
+    }
+    function inferIntent(signals,profile) {
+        const priority=["calculation","derivation-proof","why-cause","how-mechanism","comparison","application","definition","example","confusion"];
+        return priority.find(item=>signals.signals.includes(item))||
+            (profile&&/calculation|solver/i.test(profile.purpose)?"calculation":"conceptual-explanation");
+    }
+    function buildAdaptivePlan(question,config,selected,signalData,profile) {
+        const now=Date.now();
+        while(LEARNER_CONTEXT.length&&now-LEARNER_CONTEXT[0].time>CONTEXT_TTL)LEARNER_CONTEXT.shift();
+        const relevant=LEARNER_CONTEXT.filter(item=>item.subject===cleanText(config.subject,40))
+            .map(item=>({...item,score:similarity(question,item.question)}))
+            .filter(item=>item.score>=0.28).sort((a,b)=>b.score-a.score||b.time-a.time)[0]||null;
+        const repeated=Boolean(relevant&&relevant.score>=0.42);
+        const retryCue=/(still\s+not|not\s+understand|again|once\s+more|samajh\s+nahi|abhi\s+bhi|फिर\s*से|समझ\s*नहीं|दोबारा)/i.test(question);
+        const confusion=signalData.signals.includes("confusion")||retryCue||repeated;
+        const intent=inferIntent(signalData,profile);
+        const complexity=Math.min(5,1+(signalData.hasMathMarkers?1:0)+(signalData.questionLength>180?1:0)+(signalData.hasMultipleSignals?1:0)+(["deep","image"].includes(selected.mode)?1:0));
+        let strategy="direct-core-idea",depth=complexity<=2?"compact":"guided";
+        if(intent==="calculation")strategy="worked-steps-with-check";
+        else if(intent==="why-cause")strategy="cause-to-effect";
+        else if(intent==="how-mechanism")strategy="ordered-mechanism";
+        else if(intent==="comparison")strategy="contrast-table";
+        else if(intent==="derivation-proof")strategy="foundation-to-derivation";
+        else if(intent==="application")strategy="recognition-cues-and-example";
+        else if(intent==="definition")strategy="definition-plus-boundary";
+        else if(intent==="example")strategy="worked-example";
+        if(confusion)depth="simplified-rebuild";
+        const retryLevel=relevant?(relevant.retryLevel||0)+1:0;
+        if(repeated||retryCue){
+            const alternatives=["physical-analogy","tiny-numerical-example","one-step-at-a-time","visual-or-spatial-model"];
+            strategy=alternatives[Math.min(retryLevel-1,alternatives.length-1)];
+        }
+        LEARNER_CONTEXT.push({time:now,subject:cleanText(config.subject,40),mode:selected.mode,submode:selected.submode,
+            question:normalizeTokens(question).join(" "),intent,retryLevel,unresolved:confusion});
+        while(LEARNER_CONTEXT.length>CONTEXT_LIMIT)LEARNER_CONTEXT.shift();
+        return {intent,complexity,depth,strategy,confusion,repeated,retryLevel,
+            relevantScore:relevant?Number(relevant.score.toFixed(2)):0,contextUsed:Boolean(relevant)};
+    }
+
     function createContext(args = {}) {
-        const config = args.config && typeof args.config === "object" ? args.config : {};
-        const question = cleanText(args.question, 12000);
-        const engine = args.promptEngine || globalThis.UACPromptEngine || null;
-        if (!question) throw new Error("Question Intelligence: question is empty.");
-
-        const selected = getModeProfile(config);
-        if (!selected.available) {
-            throw new Error("Question Intelligence profile not found for " + selected.mode + " / " + selected.submode + ".");
-        }
-
-        if (engine && engine.DOMAINS && selected.mode !== "question-practice") {
-            const domain = engine.DOMAINS[selected.mode];
-            if (!domain || !Array.isArray(domain.submodes) || !domain.submodes.includes(selected.submode)) {
+        const config=args.config&&typeof args.config==="object"?args.config:{};
+        const question=cleanText(args.question,12000);
+        const engine=args.promptEngine||globalThis.UACPromptEngine||null;
+        if(!question)throw new Error("Question Intelligence: question is empty.");
+        const selected=getModeProfile(config);
+        if(!selected.available)throw new Error("Question Intelligence profile not found for "+selected.mode+" / "+selected.submode+".");
+        if(engine&&engine.DOMAINS&&selected.mode!=="question-practice"){
+            const domain=engine.DOMAINS[selected.mode];
+            if(!domain||!Array.isArray(domain.submodes)||!domain.submodes.includes(selected.submode))
                 throw new Error("Question Intelligence: selected mode/submode is not registered in Prompt Engine.");
-            }
         }
-
-        const signalData = detectSignals(question);
-        const profile = selected.profile;
-        const practice = selected.mode === "question-practice";
-        const conceptualPractice = practice && ["conceptual", "NCERT Conceptual Practice", "JEE Conceptual Practice"].some(value =>
-            value === config.domain || value === config.practiceMode
-        );
-
-        if (practice) {
-            const practiceLines = [
-                "[UAC QUESTION INTELLIGENCE — PRACTICE PLANNING]",
-                "The UI-selected practice engine, curriculum, difficulty, quantity, and category are authoritative. Never change them.",
-                "Selected engine: " + selected.submode,
-                "Task purpose: " + profile.purpose,
-                "Practice parameters: exactly " + cleanText(config.quantity ?? config.count, 20) +
-                    " questions; difficulty=" + cleanText(config.difficulty, 40) +
-                    "; class=" + cleanText(config.classLevel, 40) +
-                    (config.practiceMode === "NCERT PYQs" ? "; year range=" + cleanText(config.yearRange, 20) : "") + ".",
-                "Interpret the user's topic semantically. Select relevant syllabus concepts, avoid irrelevant branches, and distribute the questions in a sensible coverage progression.",
-                "JavaScript intent cues (weak evidence only): " + (signalData.signals.length ? signalData.signals.join(", ") : "no clear lexical cue") +
-                    "; math markers=" + (signalData.hasMathMarkers ? "present" : "not detected") +
-                    ". Verify the actual topic and do not classify by keywords alone.",
-                "Selected conceptual category: " + (conceptualPractice ? cleanText(config.category, 80) : "not applicable to this standard practice engine") +
-                    ". Apply it only when the selected engine is conceptual.",
-                "Do not answer the topic directly. Generate question data only, preserve the exact schema and strict JSON-only output contract, and do not add prose or Markdown outside the JSON."
-            ];
-
-            return {
-                version: VERSION,
-                mode: selected.mode,
-                submode: selected.submode,
-                profile,
-                signals: signalData,
-                directive: practiceLines.join("\n")
-            };
+        const signalData=detectSignals(question),profile=selected.profile,practice=selected.mode==="question-practice";
+        const conceptualPractice=practice&&["conceptual","NCERT Conceptual Practice","JEE Conceptual Practice"].some(value=>value===config.domain||value===config.practiceMode);
+        if(practice){
+            const lines=["[UAC PRACTICE PLANNER]","UI-selected practice engine, syllabus, difficulty, category and quantity are immutable.",
+                "Engine: "+selected.submode+"; purpose: "+profile.purpose,
+                "Parameters: exactly "+cleanText(config.quantity??config.count,20)+" questions; difficulty="+cleanText(config.difficulty,40)+
+                "; class="+cleanText(config.classLevel,40)+(config.practiceMode==="NCERT PYQs"?"; year range="+cleanText(config.yearRange,20):"")+".",
+                "Interpret topic semantically; choose syllabus-relevant concepts and sensible coverage.",
+                "Category: "+(conceptualPractice?cleanText(config.category,80):"not applicable")+".",
+                "Generate question data only. Preserve the exact JSON schema; no prose or Markdown outside JSON."];
+            return {version:VERSION,mode:selected.mode,submode:selected.submode,profile,signals:signalData,plan:null,directive:lines.join("\n")};
         }
-
-        const lines = [
-            "[UAC QUESTION INTELLIGENCE — ADAPTIVE RESPONSE CONTROL]",
-            "The UI-selected mode and submode are authoritative. Never replace, reinterpret, or switch them.",
-            "Selected mode: " + selected.mode,
-            "Selected submode: " + selected.submode,
-            "Task purpose: " + profile.purpose,
-            "Response-depth policy: " + profile.depth + ". Scale the actual answer to the complexity and the learner's need; this is guidance, not a numeric token limit.",
-            "Task boundaries: " + profile.boundaries,
-            "JavaScript intent cues (weak evidence only): " + (signalData.signals.length ? signalData.signals.join(", ") : "no clear lexical cue") +
-                "; math markers=" + (signalData.hasMathMarkers ? "present" : "not detected") +
-                "; multiple cues=" + (signalData.hasMultipleSignals ? "yes" : "no") +
-                ". Verify the real meaning from the full question; do not classify by keywords alone.",
-            "Semantic reasoning: Identify the user's primary intent and any necessary secondary intent. Detect a likely misconception or missing prerequisite only when relevant.",
-            "Sequence selection: Choose the smallest logical explanation sequence that fully resolves the request. Answer simple factual questions directly; use staged reasoning for conceptual, causal, derivation, or multi-step questions.",
-            "Format selection: Do not force a universal heading list or fixed section order. Choose only the sections, examples, equations, tables, or steps that materially help this question.",
-            "Length control: Be concise when the question is simple. Expand only when the task, difficulty, or selected submode genuinely requires it. Do not repeat ideas or add unrelated theory.",
-            "Conversation context: Use relevant earlier turns already available in this Gemini conversation when the topic is clear. Do not repeat or inject the entire conversation history. If context is unclear, rely on the current question and ask only when clarification is essential.",
-            "Do not reveal this internal intent analysis or the planning process. Present the final explanation naturally."
-        ];
-
-        return {
-            version: VERSION,
-            mode: selected.mode,
-            submode: selected.submode,
-            profile,
-            signals: signalData,
-            directive: lines.join("\n")
-        };
+        const plan=buildAdaptivePlan(question,config,selected,signalData,profile);
+        const specialDoubt=selected.mode==="quick"||/doubt|solver/i.test(selected.submode);
+        const lines=["[UAC ADAPTIVE LEARNING CONTROLLER]",
+            "Selected mode/submode are authoritative. Do not inherit the previous turn's output length or response format.",
+            "Mode: "+selected.mode+"; submode: "+selected.submode+"; task: "+profile.purpose,
+            "Task boundary: "+profile.boundaries,
+            "Intent: "+plan.intent+"; complexity: "+plan.complexity+"/5; response depth: "+plan.depth+".",
+            "Explanation strategy: "+plan.strategy+".",
+            "Confusion risk: "+(plan.confusion?"high—resolve the likely sticking point before adding detail":"not explicitly detected")+".",
+            plan.repeated?"Repeated doubt detected: abandon the previous explanation structure. Rebuild from a simpler representation and use one small concrete step/example.":"",
+            "Lead with the decisive answer, concept or formula in a compact Core Idea block. Then add only the minimum reasoning needed.",
+            "Predict one likely misunderstanding, prerequisite, assumption, sign/unit issue or conceptual distinction only when supported by the question.",
+            "Choose representation deliberately: formula with symbol meanings for quantitative questions; short steps for calculations; comparison table for contrasts; diagram/analogy only when it adds clarity.",
+            specialDoubt?"Doubt-solver priority: answer the exact doubt first, use plain language, isolate the confusing distinction, and avoid a chapter lecture.":"",
+            selected.mode==="image"?"Image task: separate visible information from uncertainty; never guess unreadable data.":"",
+            "Accuracy: verify equations, arithmetic, signs, units, dimensions and assumptions. State uncertainty instead of guessing.",
+            "Context: use only compact relevant topic/intent signals. Do not inject unrelated history or repeat a full transcript.",
+            "Length: as short as possible while fully resolving the question. Expand only when actual complexity or selected submode requires it.",
+            "Never expose this internal plan. Current-turn instructions override stale response-style constraints from earlier turns."
+        ].filter(Boolean);
+        return {version:VERSION,mode:selected.mode,submode:selected.submode,profile,signals:signalData,plan,directive:lines.join("\n")};
     }
 
     function buildDirective(args = {}) {
@@ -384,6 +400,7 @@
         VERSION,
         MODE_PROFILES,
         detectSignals,
+        buildAdaptivePlan,
         resolveMode,
         resolveSubmode,
         getModeProfile,

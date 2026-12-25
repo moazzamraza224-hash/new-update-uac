@@ -6,7 +6,7 @@
     // UNIVERSAL AI CONTROL SYSTEM
     // PLATFORM: GOOGLE GEMINI
     // FILE: content.js
-    // VERSION: 3.1 (MODE-SYNCHRONIZED & CONFIG-SAFE)
+    // VERSION: 4.1 (PRACTICE CAPTURE + RENDERER DIAGNOSTICS PATCH)
     // UI: SYNCHRONIZED 4-COLUMN CONTROL PANEL
     // =====================================================
 
@@ -1465,27 +1465,43 @@
         }, RESPONSE_STABLE_DELAY);
     }
 
+    function concealPracticeResponse(element, request) {
+        if (!element || !request || !element.isConnected) return;
+        const currentText = getResponseText(element);
+        const isNewResponse =
+            element !== request.baselineElement ||
+            currentText !== request.baselineText;
+        if (!isNewResponse) return;
+        element.setAttribute("data-uac-practice-hidden", "true");
+        element.style.setProperty("display", "none", "important");
+        element.setAttribute("aria-hidden", "true");
+    }
+
+    // 🔧 UAC PRACTICE CAPTURE FIX v4.1
+    // Keep a direct reference to the current response before hiding it.
+    // Hidden response nodes are no longer discoverable through isVisible(),
+    // so subsequent polling MUST read the saved node reference.
     function inspectPracticeResponse() {
         if (!pendingPractice) return;
 
-        const elapsed = Date.now() - pendingPractice.startedAt;
+        const request = pendingPractice;
+        const elapsed = Date.now() - request.startedAt;
         if (elapsed > RESPONSE_MAX_WAIT) {
             setStatus("Gemini Response समय पर प्राप्त नहीं हुआ।", "error");
             clearPendingPractice("response timeout");
             return;
         }
 
+        let responseElement =
+            request.responseElement && request.responseElement.isConnected
+                ? request.responseElement
+                : getLatestModelResponse();
+
         if (isGeminiGenerating()) {
-            pendingPractice.generationObserved = true;
+            request.generationObserved = true;
             responseCheckAttempts++;
-            responseCaptureTimer = window.setTimeout(() => {
-                responseCaptureTimer = null;
-                inspectPracticeResponse();
-            }, RESPONSE_RECHECK_DELAY);
-            return;
         }
 
-        const responseElement = getLatestModelResponse();
         if (!responseElement) {
             responseCaptureTimer = window.setTimeout(() => {
                 responseCaptureTimer = null;
@@ -1494,17 +1510,35 @@
             return;
         }
 
-        const responseText = getResponseText(responseElement);
+        let responseText = getResponseText(responseElement);
+        const isNewResponse =
+            responseElement !== request.baselineElement ||
+            responseText !== request.baselineText;
+
+        if (isNewResponse && (!request.responseElement || !request.responseElement.isConnected)) {
+            request.responseElement = responseElement;
+            // 🔒 Hide only AFTER saving the live node reference.
+            concealPracticeResponse(responseElement, request);
+        }
+
+        // Re-read through the saved node. textContent remains available even
+        // when display:none makes innerText empty.
+        responseElement = request.responseElement || responseElement;
+        responseText = getResponseText(responseElement);
+
+        if (isGeminiGenerating()) {
+            responseCaptureTimer = window.setTimeout(() => {
+                responseCaptureTimer = null;
+                inspectPracticeResponse();
+            }, RESPONSE_RECHECK_DELAY);
+            return;
+        }
 
         const unchangedBaseline =
-            responseElement === pendingPractice.baselineElement &&
-            responseText === pendingPractice.baselineText;
+            responseElement === request.baselineElement &&
+            responseText === request.baselineText;
 
-        if (
-            !responseText ||
-            responseText.length < 10 ||
-            (!pendingPractice.generationObserved && unchangedBaseline)
-        ) {
+        if (!responseText || responseText.length < 10 || unchangedBaseline) {
             responseCaptureTimer = window.setTimeout(() => {
                 responseCaptureTimer = null;
                 inspectPracticeResponse();
@@ -1518,9 +1552,9 @@
             return;
         }
 
-        // Response stability check
-        if (responseText !== pendingPractice.lastObservedText) {
-            pendingPractice.lastObservedText = responseText;
+        // Wait for identical text across two completed polling cycles.
+        if (responseText !== request.lastObservedText) {
+            request.lastObservedText = responseText;
             responseCaptureTimer = window.setTimeout(() => {
                 responseCaptureTimer = null;
                 inspectPracticeResponse();
@@ -1528,7 +1562,7 @@
             return;
         }
 
-        capturePracticeResponse(responseText, responseElement, pendingPractice);
+        capturePracticeResponse(responseText, responseElement, request);
     }
 
     function capturePracticeResponse(responseText, responseElement, request) {
@@ -1548,6 +1582,7 @@
         };
 
         window.__UAC_GEMINI_LAST_CAPTURE__ = captureData;
+        concealPracticeResponse(responseElement, request);
         log("PRACTICE RESPONSE CAPTURED", captureData);
 
         setStatus("Gemini Response Capture हो गया। JSON जाँचा जा रहा है...", "info");
@@ -1612,11 +1647,41 @@
             // =============================================
             if (globalThis.UACQuizRenderer && typeof globalThis.UACQuizRenderer.render === "function") {
                 log("Launching Interactive Quiz via UACQuizRenderer...");
-                globalThis.UACQuizRenderer.render({
+                const renderResult = globalThis.UACQuizRenderer.render({
                     questions: result.data,
-                    config: request.config,
+                    config: {
+                        ...request.config,
+                        topic: request.topic,
+                        onMorePractice: () => {
+                            const composer = getComposer();
+                            if (!composer || !request.topic) {
+                                setStatus("More Practice शुरू नहीं हो सका।", "error");
+                                return;
+                            }
+                            writeComposer(composer, request.topic);
+                            processSend();
+                        }
+                    },
                     validation: result
                 });
+
+                // 🧪 UAC v4.1: Never silently ignore a renderer rejection.
+                window.__UAC_GEMINI_LAST_RENDER__ = renderResult;
+                if (!renderResult || renderResult.ok !== true) {
+                    const reason = renderResult?.error || "Unknown renderer error.";
+                    logError("Quiz Renderer rejected validated data:", reason);
+                    setStatus("JSON सही है, लेकिन Practice UI नहीं खुला: " + reason, "error");
+                    return;
+                }
+                log("QUIZ START MENU READY", renderResult);
+                setStatus("Practice Start Menu तैयार है।", "success");
+            } else {
+                window.__UAC_GEMINI_LAST_RENDER__ = {
+                    ok: false,
+                    error: "QUIZ_RENDERER_UNAVAILABLE"
+                };
+                logError("quiz_renderer.js unavailable or not initialized.");
+                setStatus("Question Practice Renderer लोड नहीं हुआ। Extension reload करें।", "error");
             }
 
         } catch (error) {
