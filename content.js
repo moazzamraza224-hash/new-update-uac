@@ -1548,6 +1548,12 @@
         };
 
         window.__UAC_GEMINI_LAST_CAPTURE__ = captureData;
+        // Keep the model's raw practice JSON out of the visible Gemini transcript.
+        if (responseElement && responseElement.isConnected) {
+            responseElement.setAttribute("data-uac-practice-hidden", "true");
+            responseElement.style.display = "none";
+            responseElement.setAttribute("aria-hidden", "true");
+        }
         log("PRACTICE RESPONSE CAPTURED", captureData);
 
         setStatus("Gemini Response Capture हो गया। JSON जाँचा जा रहा है...", "info");
