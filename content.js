@@ -1465,10 +1465,24 @@
         }, RESPONSE_STABLE_DELAY);
     }
 
+    function concealPracticeResponse(element, request) {
+        if (!element || !request || !element.isConnected) return;
+        const currentText = getResponseText(element);
+        const isNewResponse =
+            element !== request.baselineElement ||
+            currentText !== request.baselineText;
+        if (!isNewResponse) return;
+        element.setAttribute("data-uac-practice-hidden", "true");
+        element.style.setProperty("display", "none", "important");
+        element.setAttribute("aria-hidden", "true");
+    }
+
     function inspectPracticeResponse() {
         if (!pendingPractice) return;
 
         const elapsed = Date.now() - pendingPractice.startedAt;
+        // Conceal the new model bubble as soon as it appears, not only after JSON validation.
+        concealPracticeResponse(getLatestModelResponse(), pendingPractice);
         if (elapsed > RESPONSE_MAX_WAIT) {
             setStatus("Gemini Response समय पर प्राप्त नहीं हुआ।", "error");
             clearPendingPractice("response timeout");
@@ -1548,12 +1562,7 @@
         };
 
         window.__UAC_GEMINI_LAST_CAPTURE__ = captureData;
-        // Keep the model's raw practice JSON out of the visible Gemini transcript.
-        if (responseElement && responseElement.isConnected) {
-            responseElement.setAttribute("data-uac-practice-hidden", "true");
-            responseElement.style.display = "none";
-            responseElement.setAttribute("aria-hidden", "true");
-        }
+        concealPracticeResponse(responseElement, request);
         log("PRACTICE RESPONSE CAPTURED", captureData);
 
         setStatus("Gemini Response Capture हो गया। JSON जाँचा जा रहा है...", "info");
