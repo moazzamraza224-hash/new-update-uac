@@ -317,7 +317,7 @@
         while(LEARNER_CONTEXT.length&&now-LEARNER_CONTEXT[0].time>CONTEXT_TTL)LEARNER_CONTEXT.shift();
         const relevant=LEARNER_CONTEXT.filter(item=>item.subject===cleanText(config.subject,40))
             .map(item=>({...item,score:similarity(question,item.question)}))
-            .filter(item=>item.score>=0.28).sort((a,b)=>b.score-a.score)[0]||null;
+            .filter(item=>item.score>=0.28).sort((a,b)=>b.score-a.score||b.time-a.time)[0]||null;
         const repeated=Boolean(relevant&&relevant.score>=0.42);
         const retryCue=/(still\\s+not|not\\s+understand|again|once\\s+more|samajh\\s+nahi|abhi\\s+bhi|फिर\\s*से|समझ\\s*नहीं|दोबारा)/i.test(question);
         const confusion=signalData.signals.includes("confusion")||retryCue||repeated;
@@ -339,7 +339,7 @@
             strategy=alternatives[Math.min(retryLevel-1,alternatives.length-1)];
         }
         LEARNER_CONTEXT.push({time:now,subject:cleanText(config.subject,40),mode:selected.mode,submode:selected.submode,
-            question:cleanText(question,1800),intent,retryLevel,unresolved:confusion});
+            question:normalizeTokens(question).join(" "),intent,retryLevel,unresolved:confusion});
         while(LEARNER_CONTEXT.length>CONTEXT_LIMIT)LEARNER_CONTEXT.shift();
         return {intent,complexity,depth,strategy,confusion,repeated,retryLevel,
             relevantScore:relevant?Number(relevant.score.toFixed(2)):0,contextUsed:Boolean(relevant)};
