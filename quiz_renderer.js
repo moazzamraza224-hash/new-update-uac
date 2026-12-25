@@ -20,7 +20,7 @@ function injectStyles(){
  document.head.appendChild(s);
 }
 function mount(){
- const old=document.getElementById(ROOT_ID);if(old)old.remove();injectStyles();S.overflow=document.body.style.overflow;document.body.style.overflow="hidden";
+ const old=document.getElementById(ROOT_ID);if(old)old.remove();else S.overflow=document.body.style.overflow;injectStyles();document.body.style.overflow="hidden";
  const root=el("section","");root.id=ROOT_ID;root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");
  const shell=el("div","shell"),head=el("header","head");head.append(el("div","brand","UAC / SCIENTIFIC PRACTICE"),btn(t("close"),"secondary",close));
  const main=el("main","main");main.id="uac-quiz-main";const live=el("div","live","");live.id="uac-quiz-live";live.setAttribute("aria-live","polite");
@@ -41,7 +41,7 @@ function renderQuestion(){
  main.append(top,bar,el("div","question",(S.index+1)+". "+q.question));
  const opts=el("div","options");["A","B","C","D"].forEach((letter,i)=>{const b=btn("", "option"+(S.answers[S.index]===i?" selected":""),()=>{S.answers[S.index]=i;S.skipped.delete(S.index);renderQuestion();});b.setAttribute("aria-pressed",String(S.answers[S.index]===i));b.append(el("span","letter",letter),el("span","",q.options[i]));opts.appendChild(b);});main.appendChild(opts);
  const actions=el("div","actions"),prev=btn(t("prev"),"secondary",()=>{if(S.index>0){S.index--;renderQuestion();}});prev.disabled=S.index===0;
- const skip=btn(t("skip"),"secondary",()=>{S.skipped.add(S.index);if(S.index<S.questions.length-1){S.index++;renderQuestion();}else announce("Last question skipped. Submit the test when ready.");});
+ const skip=btn(t("skip"),"secondary",()=>{S.skipped.add(S.index);if(S.index<S.questions.length-1){S.index++;renderQuestion();}else renderQuestion();});
  const next=btn(t("next"),"",()=>{if(S.index<S.questions.length-1){S.index++;renderQuestion();}});next.disabled=S.index===S.questions.length-1;
  const hint=btn(t("hint"),"secondary",()=>{const old=main.querySelector(".hint");if(old)old.remove();else main.appendChild(el("div","hint",q.hint));});
  const submit=btn(t("submit"),"submit",()=>{const missing=S.questions.length-S.answers.filter(Number.isInteger).length;if(window.confirm(missing?"There are "+missing+" unanswered/skipped questions. Submit anyway?":"Submit the complete test?"))submitTest();});
@@ -59,9 +59,9 @@ function renderResults(){
  const main=document.getElementById("uac-quiz-main");if(!main)return;main.replaceChildren();
  const attempted=S.answers.filter(Number.isInteger).length,skipped=S.questions.length-attempted,wrong=attempted-S.score;
  const result=el("section","result");result.append(el("p","kicker","TEST ANALYSIS"),el("h1","",t("done")),el("div","score",S.score+" / "+S.questions.length),
- el("p","muted","Correct: "+S.score+" • Incorrect: "+wrong+" • Skipped: "+skipped),el("p","muted","Attempted: "+attempted+" / "+S.questions.length));
+ el("p","muted","Correct: "+S.score+" • Incorrect: "+wrong+" • Skipped: "+skipped),el("p","muted","Attempted: "+attempted+" / "+S.questions.length),el("p","muted","Accuracy: "+(attempted?Math.round(S.score/attempted*100):0)+"% of attempted questions"));
  const actions=el("div","actions");actions.append(btn(t("review"),"secondary",()=>reviewMistakes(main)),btn(t("retry"),"",restart),
- btn(t("more"),"secondary",()=>{window.dispatchEvent(new CustomEvent("uac:more-practice",{detail:{topic:S.config.topic||"",config:{...S.config}}}));if(typeof S.config.onMorePractice==="function")S.config.onMorePractice();}),btn(t("close"),"secondary",close));
+ btn(t("more"),"secondary",()=>{if(typeof S.config.onMorePractice==="function")S.config.onMorePractice();}),btn(t("close"),"secondary",close));
  result.appendChild(actions);main.appendChild(result);announce(t("done"));
 }
 function restart(){S.index=0;S.answers=[];S.skipped=new Set();S.submitted=false;S.score=0;S.started=true;renderQuestion();}
