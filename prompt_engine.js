@@ -4965,7 +4965,7 @@ Do not add Markdown, quotation marks or explanations.
         "- Put the decisive answer, core concept, or governing formula first in a compact Core Idea block; do not bury it under a long introduction.",
         "- Use only the representation that helps: a formula card, worked calculation, comparison table, short example, or labelled diagram when genuinely useful.",
         "- Predict one likely point of confusion only when supported by the question; clarify that point before adding optional depth.",
-        "- When a learner repeats a doubt, change the explanatory approach rather than restating the same explanation. Prefer simpler language, a concrete analogy, or one small step at a time."
+        "- When a learner repeats a doubt, change the explanatory approach rather than restating the same explanation. Prefer simpler language, a concrete analogy, or one small step at a time.",
         "- Respect every task-specific restriction. Never invent missing information or silently guess unclear image details."
     ].join("\n");
 
