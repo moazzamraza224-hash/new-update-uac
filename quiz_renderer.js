@@ -1,7 +1,8 @@
 (() => {
 "use strict";
 if(globalThis.UACQuizRenderer)return;
-const VERSION="4.0.0",ROOT_ID="uac-quiz-root",STYLE_ID="uac-quiz-renderer-styles";
+// 🔧 UAC PRACTICE RENDERER PATCH v4.1 — navigation + lifecycle fixes.
+const VERSION="4.1.0",ROOT_ID="uac-quiz-root",STYLE_ID="uac-quiz-renderer-styles";
 const S={questions:[],config:{},index:0,answers:[],skipped:new Set(),started:false,submitted:false,score:0,overflow:""};
 const L={
 Hindi:{title:"UAC इंटरैक्टिव अभ्यास",start:"अभ्यास शुरू करें",prev:"← पिछला",next:"अगला →",skip:"छोड़ें",submit:"टेस्ट जमा करें",review:"गलतियों की समीक्षा",retry:"दोबारा अभ्यास",more:"और अभ्यास",close:"बंद करें",hint:"संकेत",done:"टेस्ट पूरा हुआ"},
@@ -41,7 +42,7 @@ function renderQuestion(){
  main.append(top,bar,el("div","question",(S.index+1)+". "+q.question));
  const opts=el("div","options");["A","B","C","D"].forEach((letter,i)=>{const b=btn("", "option"+(S.answers[S.index]===i?" selected":""),()=>{S.answers[S.index]=i;S.skipped.delete(S.index);renderQuestion();});b.setAttribute("aria-pressed",String(S.answers[S.index]===i));b.append(el("span","letter",letter),el("span","",q.options[i]));opts.appendChild(b);});main.appendChild(opts);
  const actions=el("div","actions"),prev=btn(t("prev"),"secondary",()=>{if(S.index>0){S.index--;renderQuestion();}});prev.disabled=S.index===0;
- const skip=btn(t("skip"),"secondary",()=>{S.skipped.add(S.index);if(S.index<S.questions.length-1){S.index++;renderQuestion();}else renderQuestion();});
+ const skip=btn(t("skip"),"secondary",()=>{delete S.answers[S.index];S.skipped.add(S.index);if(S.index<S.questions.length-1){S.index++;renderQuestion();}else renderQuestion();});
  const next=btn(t("next"),"",()=>{if(S.index<S.questions.length-1){S.index++;renderQuestion();}});next.disabled=S.index===S.questions.length-1;
  const hint=btn(t("hint"),"secondary",()=>{const old=main.querySelector(".hint");if(old)old.remove();else main.appendChild(el("div","hint",q.hint));});
  const submit=btn(t("submit"),"submit",()=>{const missing=S.questions.length-S.answers.filter(Number.isInteger).length;if(window.confirm(missing?"There are "+missing+" unanswered/skipped questions. Submit anyway?":"Submit the complete test?"))submitTest();});
@@ -61,7 +62,7 @@ function renderResults(){
  const result=el("section","result");result.append(el("p","kicker","TEST ANALYSIS"),el("h1","",t("done")),el("div","score",S.score+" / "+S.questions.length),
  el("p","muted","Correct: "+S.score+" • Incorrect: "+wrong+" • Skipped: "+skipped),el("p","muted","Attempted: "+attempted+" / "+S.questions.length),el("p","muted","Accuracy: "+(attempted?Math.round(S.score/attempted*100):0)+"% of attempted questions"));
  const actions=el("div","actions");actions.append(btn(t("review"),"secondary",()=>reviewMistakes(main)),btn(t("retry"),"",restart),
- btn(t("more"),"secondary",()=>{if(typeof S.config.onMorePractice==="function")S.config.onMorePractice();}),btn(t("close"),"secondary",close));
+ btn(t("more"),"secondary",()=>{const callback=S.config.onMorePractice;close();if(typeof callback==="function")callback();}),btn(t("close"),"secondary",close));
  result.appendChild(actions);main.appendChild(result);announce(t("done"));
 }
 function restart(){S.index=0;S.answers=[];S.skipped=new Set();S.submitted=false;S.score=0;S.started=true;renderQuestion();}
@@ -76,5 +77,5 @@ function render(options={}){
  return {ok:true,status:"start-menu",questionCount:S.questions.length,version:VERSION};
 }
 globalThis.UACQuizRenderer=Object.freeze({VERSION,render,close,restart,submitTest,validateQuestionData:validQuestions,isValidationSuccessful:validGate});
-console.log("[UAC] Quiz Renderer v"+VERSION+" initialized.");
+console.log("[UAC] 🔧 Quiz Renderer v"+VERSION+" initialized — practice navigation/lifecycle patch active.");
 })();
