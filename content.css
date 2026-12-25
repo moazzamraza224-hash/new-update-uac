@@ -1381,7 +1381,7 @@ message-content .markdown mark {
    Explicit <mark> remains the preferred narrow phrase highlight. */
 :where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown strong,
 :where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown b {
-    color: var(--uac-premium-yellow) !important;
+    color: inherit !important;
     font-weight: 800 !important;
 }
 
@@ -1501,4 +1501,29 @@ message-content .markdown mark {
         padding: 11px 12px !important;
         border-radius: 9px !important;
     }
+}
+
+
+/* Scientific learning components: semantic accents without recolouring every bold sentence. */
+:root { --uac-science-cyan:#79c9ee; --uac-science-example:#8fe0a8; --uac-science-warning:#ff9b91; }
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown code {
+ color:var(--uac-science-cyan)!important;background:rgba(70,150,190,.13)!important;
+ border:1px solid rgba(110,185,220,.2);border-radius:5px;padding:.08em .32em;
+}
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown table {
+ display:block;max-width:100%;overflow-x:auto;border-collapse:separate;border-spacing:0;
+ border:1px solid #35534a;border-radius:10px;margin:1em 0;
+}
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown th {
+ color:#a8efd0!important;background:#1a3028!important;
+}
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown td,
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown th {
+ padding:.62em .8em!important;border-bottom:1px solid #35534a!important;
+}
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(.uac-example,[data-uac-section="example"]) {
+ border-left:4px solid var(--uac-science-example);background:rgba(65,145,90,.12);border-radius:8px;padding:.7em 1em;
+}
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(.uac-warning,[data-uac-callout="warning"]) {
+ border-left:4px solid var(--uac-science-warning);background:rgba(180,70,70,.12);border-radius:8px;padding:.7em 1em;
 }
