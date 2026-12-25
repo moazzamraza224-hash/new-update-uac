@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
     "name": "Universal AI Control System - Gemini",
-    "version": "4.0.0",
-    "description": "A structured learning, question practice, validation and interactive quiz control system for Google Gemini.",
+    "version": "4.1.0",
+    "description": "UAC Gemini: adaptive learning, validated interactive question practice, response capture diagnostics, and scientific answer presentation.",
     "permissions": [
         "storage"
     ],
