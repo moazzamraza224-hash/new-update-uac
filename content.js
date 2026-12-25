@@ -6,7 +6,8 @@
     // UNIVERSAL AI CONTROL SYSTEM
     // PLATFORM: GOOGLE GEMINI
     // FILE: content.js
-    // VERSION: 4.1 (PRACTICE CAPTURE + RENDERER DIAGNOSTICS PATCH)
+    // VERSION: 4.1.1 (PRACTICE NODE RECOVERY + FAILURE RESTORE)
+    // ✦ PATCH: response visibility rollback and detached-node recovery.
     // UI: SYNCHRONIZED 4-COLUMN CONTROL PANEL
     // =====================================================
 
@@ -1429,10 +1430,35 @@
         }
     }
 
+    // ✦ UAC 4.1.1: Restore the response if capture/validation/rendering did not finish.
+    function restorePracticeResponse(request) {
+        const element = request && request.responseElement;
+        if (!element || !element.isConnected) return;
+
+        if (request.originalDisplayValue) {
+            element.style.setProperty("display", request.originalDisplayValue, request.originalDisplayPriority || "");
+        } else {
+            element.style.removeProperty("display");
+        }
+
+        if (request.originalAriaHidden === null || request.originalAriaHidden === undefined) {
+            element.removeAttribute("aria-hidden");
+        } else {
+            element.setAttribute("aria-hidden", request.originalAriaHidden);
+        }
+
+        element.removeAttribute("data-uac-practice-hidden");
+        request.responseElement = null;
+    }
+
     function clearPendingPractice(reason = "") {
         clearResponseTimers();
         if (pendingPractice && reason) {
             log("Pending Practice cleared:", reason);
+        }
+        // A successful quiz keeps its raw JSON concealed; all failures restore it.
+        if (pendingPractice && reason !== "response captured") {
+            restorePracticeResponse(pendingPractice);
         }
         pendingPractice = null;
         responseCheckAttempts = 0;
@@ -1472,6 +1498,15 @@
             element !== request.baselineElement ||
             currentText !== request.baselineText;
         if (!isNewResponse) return;
+
+        // ✦ Snapshot original inline visibility once before concealing the response.
+        if (!request.visibilitySnapshot || request.responseElement !== element) {
+            request.originalDisplayValue = element.style.getPropertyValue("display");
+            request.originalDisplayPriority = element.style.getPropertyPriority("display");
+            request.originalAriaHidden = element.getAttribute("aria-hidden");
+            request.visibilitySnapshot = true;
+        }
+
         element.setAttribute("data-uac-practice-hidden", "true");
         element.style.setProperty("display", "none", "important");
         element.setAttribute("aria-hidden", "true");
@@ -1601,6 +1636,7 @@
                 status: "VALIDATOR_UNAVAILABLE",
                 errors: ["validator.js में validateQuizResponse() उपलब्ध नहीं है।"]
             };
+            restorePracticeResponse(request);
             setStatus("Response Capture सफल, लेकिन Validator उपलब्ध नहीं है।", "error");
             return;
         }
@@ -1622,7 +1658,8 @@
                         : ["Unknown validation error."];
 
                 logError("Practice JSON Validation Failed:", errors);
-                setStatus("Response Capture सफल, लेकिन JSON Validation असफल।", "error");
+                restorePracticeResponse(request);
+                setStatus("JSON Validation असफल: " + errors.slice(0, 3).join(" | "), "error");
                 return;
             }
 
@@ -1670,6 +1707,7 @@
                 if (!renderResult || renderResult.ok !== true) {
                     const reason = renderResult?.error || "Unknown renderer error.";
                     logError("Quiz Renderer rejected validated data:", reason);
+                    restorePracticeResponse(request);
                     setStatus("JSON सही है, लेकिन Practice UI नहीं खुला: " + reason, "error");
                     return;
                 }
@@ -1681,11 +1719,13 @@
                     error: "QUIZ_RENDERER_UNAVAILABLE"
                 };
                 logError("quiz_renderer.js unavailable or not initialized.");
+                restorePracticeResponse(request);
                 setStatus("Question Practice Renderer लोड नहीं हुआ। Extension reload करें।", "error");
             }
 
         } catch (error) {
             logError("Practice Validation Exception:", error);
+            restorePracticeResponse(request);
 
             window.__UAC_GEMINI_LAST_VALIDATION__ = {
                 passed: false,
@@ -2109,7 +2149,7 @@
             return;
         }
 
-        log("Gemini Content Script Loaded - UAC UI v3.1");
+        log("Gemini Content Script Loaded - UAC UI v4.1.1 ✦ Practice failure recovery");
 
         if (!checkDependencies()) return;
 
@@ -2145,7 +2185,7 @@
 
         log("UAC UI v3.1 initialized.");
         log("Configuration Persistence initialized.");
-        log("Practice Response Capture & Quiz Renderer integration active.");
+        log("✓ UAC 4.1.1: Practice Capture → Validator → Renderer recovery pipeline active.");
     }
 
     // =====================================================
