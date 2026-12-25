@@ -1620,7 +1620,19 @@
                 log("Launching Interactive Quiz via UACQuizRenderer...");
                 globalThis.UACQuizRenderer.render({
                     questions: result.data,
-                    config: { ...request.config, topic: request.topic },
+                    config: {
+                        ...request.config,
+                        topic: request.topic,
+                        onMorePractice: () => {
+                            const composer = getComposer();
+                            if (!composer || !request.topic) {
+                                setStatus("More Practice शुरू नहीं हो सका।", "error");
+                                return;
+                            }
+                            writeComposer(composer, request.topic);
+                            processSend();
+                        }
+                    },
                     validation: result
                 });
             }
@@ -1742,22 +1754,6 @@
             }
         }
     }
-
-    // More Practice starts a fresh generation through the existing guarded send pipeline.
-    window.addEventListener("uac:more-practice", event => {
-        if (!isQuestionPractice()) {
-            setStatus("More Practice केवल Question Practice mode में उपलब्ध है।", "info");
-            return;
-        }
-        const topic = String(event.detail?.topic || "").trim();
-        const composer = getComposer();
-        if (!topic || !composer) {
-            setStatus("More Practice शुरू नहीं हो सका: Topic या Composer उपलब्ध नहीं है।", "error");
-            return;
-        }
-        writeComposer(composer, topic);
-        processSend();
-    });
 
     // =====================================================
     // 27. SEND BUTTON INTERCEPTION
