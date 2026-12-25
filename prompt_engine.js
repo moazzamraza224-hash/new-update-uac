@@ -4963,7 +4963,8 @@ Do not add Markdown, quotation marks or explanations.
         "- Explain non-obvious reasoning and calculations; verify equations, assumptions, arithmetic, signs, and units.",
         "- Keep the answer proportionate to the actual question. Do not repeat ideas, add filler, or include unrelated theory.",
         "- Put the decisive answer, core concept, or governing formula first in a compact Core Idea block; do not bury it under a long introduction.",
-        "- Use only the representation that helps: a formula card, worked calculation, comparison table, short example, or labelled diagram when genuinely useful.",
+        "- Use only the representation that helps: a formula card, worked calculation, comparison table, short example, or small labelled text diagram when genuinely useful.",
+        "- Use <mark> only for a few essential technical terms; use display LaTeX for a governing formula and explain its symbols nearby.",
         "- Predict one likely point of confusion only when supported by the question; clarify that point before adding optional depth.",
         "- When a learner repeats a doubt, change the explanatory approach rather than restating the same explanation. Prefer simpler language, a concrete analogy, or one small step at a time.",
         "- Respect every task-specific restriction. Never invent missing information or silently guess unclear image details."
