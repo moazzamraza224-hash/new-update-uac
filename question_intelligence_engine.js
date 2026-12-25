@@ -298,7 +298,7 @@
     const CONTEXT_LIMIT = 8;
 
     function normalizeTokens(value) {
-        return cleanText(value, 1800).toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu," ")
+        return cleanText(value, 1800).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ")
             .split(/\\s+/).filter(token => token.length > 2);
     }
     function similarity(a,b) {
@@ -367,7 +367,7 @@
                 "Interpret topic semantically; choose syllabus-relevant concepts and sensible coverage.",
                 "Category: "+(conceptualPractice?cleanText(config.category,80):"not applicable")+".",
                 "Generate question data only. Preserve the exact JSON schema; no prose or Markdown outside JSON."];
-            return {version:VERSION,mode:selected.mode,submode:selected.submode,profile,signals:signalData,plan:null,directive:lines.join("\\n")};
+            return {version:VERSION,mode:selected.mode,submode:selected.submode,profile,signals:signalData,plan:null,directive:lines.join("\n")};
         }
         const plan=buildAdaptivePlan(question,config,selected,signalData,profile);
         const specialDoubt=selected.mode==="quick"||/doubt|solver/i.test(selected.submode);
@@ -389,7 +389,7 @@
             "Length: as short as possible while fully resolving the question. Expand only when actual complexity or selected submode requires it.",
             "Never expose this internal plan. Current-turn instructions override stale response-style constraints from earlier turns."
         ].filter(Boolean);
-        return {version:VERSION,mode:selected.mode,submode:selected.submode,profile,signals:signalData,plan,directive:lines.join("\\n")};
+        return {version:VERSION,mode:selected.mode,submode:selected.submode,profile,signals:signalData,plan,directive:lines.join("\n")};
     }
 
     function buildDirective(args = {}) {
