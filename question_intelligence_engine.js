@@ -299,7 +299,7 @@
 
     function normalizeTokens(value) {
         return cleanText(value, 1800).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ")
-            .split(/\\s+/).filter(token => token.length > 2);
+            .split(/\s+/).filter(token => token.length > 2);
     }
     function similarity(a,b) {
         const left=new Set(normalizeTokens(a)),right=new Set(normalizeTokens(b));
@@ -319,7 +319,7 @@
             .map(item=>({...item,score:similarity(question,item.question)}))
             .filter(item=>item.score>=0.28).sort((a,b)=>b.score-a.score||b.time-a.time)[0]||null;
         const repeated=Boolean(relevant&&relevant.score>=0.42);
-        const retryCue=/(still\\s+not|not\\s+understand|again|once\\s+more|samajh\\s+nahi|abhi\\s+bhi|फिर\\s*से|समझ\\s*नहीं|दोबारा)/i.test(question);
+        const retryCue=/(still\s+not|not\s+understand|again|once\s+more|samajh\s+nahi|abhi\s+bhi|फिर\s*से|समझ\s*नहीं|दोबारा)/i.test(question);
         const confusion=signalData.signals.includes("confusion")||retryCue||repeated;
         const intent=inferIntent(signalData,profile);
         const complexity=Math.min(5,1+(signalData.hasMathMarkers?1:0)+(signalData.questionLength>180?1:0)+(signalData.hasMultipleSignals?1:0)+(["deep","image"].includes(selected.mode)?1:0));
