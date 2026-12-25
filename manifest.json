@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
     "name": "Universal AI Control System - Gemini",
-    "version": "4.1.0",
-    "description": "UAC Gemini: adaptive learning, validated interactive question practice, response capture diagnostics, and scientific answer presentation.",
+    "version": "4.1.1",
+    "description": "UAC Gemini: adaptive learning, resilient response capture, validated interactive question practice, and scientific answer presentation.",
     "permissions": [
         "storage"
     ],
