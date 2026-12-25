@@ -1620,7 +1620,7 @@
                 log("Launching Interactive Quiz via UACQuizRenderer...");
                 globalThis.UACQuizRenderer.render({
                     questions: result.data,
-                    config: request.config,
+                    config: { ...request.config, topic: request.topic },
                     validation: result
                 });
             }
