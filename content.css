@@ -1527,3 +1527,11 @@ message-content .markdown mark {
 :where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown :is(.uac-warning,[data-uac-callout="warning"]) {
  border-left:4px solid var(--uac-science-warning);background:rgba(180,70,70,.12);border-radius:8px;padding:.7em 1em;
 }
+
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown pre {
+ background:#14231d!important;border:1px solid #355448!important;border-left:3px solid #79c9ee!important;
+ border-radius:10px!important;padding:14px 16px!important;overflow-x:auto!important;
+}
+:where(model-response, message-content, .model-response-text, [data-message-author-role="model"]) .markdown pre code {
+ background:transparent!important;border:0!important;padding:0!important;color:#dcebe3!important;
+}
