@@ -1515,7 +1515,7 @@
             responseElement !== request.baselineElement ||
             responseText !== request.baselineText;
 
-        if (isNewResponse && !request.responseElement) {
+        if (isNewResponse && (!request.responseElement || !request.responseElement.isConnected)) {
             request.responseElement = responseElement;
             // 🔒 Hide only AFTER saving the live node reference.
             concealPracticeResponse(responseElement, request);
