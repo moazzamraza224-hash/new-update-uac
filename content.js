@@ -2008,12 +2008,25 @@
 
         Object.entries(PRACTICE_MODES).forEach(([name, mapping]) => {
             const engineMapping = Engine.PRACTICE_MODES?.[name];
-            if (
-                !QuestionIntelligence?.hasProfile("question-practice", name) ||
-                (engineMapping && engineMapping.domain !== mapping.domain)
-            ) {
+            const intelligenceProfileAvailable =
+                typeof QuestionIntelligence?.hasProfile === "function" &&
+                QuestionIntelligence.hasProfile("question-practice", name);
+            const engineMappingAvailable =
+                Boolean(engineMapping) &&
+                engineMapping.domain === mapping.domain;
+
+            if (!intelligenceProfileAvailable || !engineMappingAvailable) {
                 synchronized = false;
-                logError("PRACTICE / INTELLIGENCE SYNC ERROR:", name, mapping.domain, engineMapping?.domain || "missing");
+                logError(
+                    "PRACTICE / INTELLIGENCE SYNC ERROR:",
+                    name,
+                    "expected domain:",
+                    mapping.domain,
+                    "engine domain:",
+                    engineMapping?.domain || "missing",
+                    "intelligence profile:",
+                    intelligenceProfileAvailable ? "available" : "missing"
+                );
             }
         });
 
