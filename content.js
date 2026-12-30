@@ -152,7 +152,8 @@
                 "NCERT PYQs",
                 "NCERT Conceptual Practice",
                 "JEE Conceptual Practice",
-                "JEE Level Question"
+                "JEE Level Question",
+                "Mixed Questions"
             ]
         }
     ]);
@@ -177,6 +178,10 @@
         "JEE Level Question": {
             domain: "standard",
             key: "jee-standard"
+        },
+        "Mixed Questions": {
+            domain: "standard",
+            key: "mixed-questions"
         }
     });
 
@@ -1531,6 +1536,28 @@
         capturePracticeResponse(responseText, responseElement, pendingPractice);
     }
 
+    function hideCapturedPracticeResponse(element) {
+        if (!element || !element.isConnected) return;
+        const target = element.closest("[data-message-author-role=\"model\"]") || element.closest("model-response") || element.closest(".response-container") || element;
+        target.setAttribute("data-uac-hidden-practice-response", "true");
+        target.style.display = "none";
+    }
+
+    function hideCapturedPracticePrompt(request) {
+        const signature = request && request.promptSignature;
+        if (!signature || signature.length < 30) return;
+        const candidates = Array.from(document.querySelectorAll("[data-message-author-role=\"user\"], .user-query, [data-testid*=\"user-query\"]"));
+        for (let index = candidates.length - 1; index >= 0; index--) {
+            const element = candidates[index];
+            const text = String(element.innerText || element.textContent || "");
+            if (text.includes(signature.slice(0, 50))) {
+                element.setAttribute("data-uac-hidden-practice-prompt", "true");
+                element.style.display = "none";
+                return;
+            }
+        }
+    }
+
     function capturePracticeResponse(responseText, responseElement, request) {
         if (!request || !pendingPractice) return;
         if (request.id !== pendingPractice.id) return;
@@ -1550,7 +1577,9 @@
         window.__UAC_GEMINI_LAST_CAPTURE__ = captureData;
         log("PRACTICE RESPONSE CAPTURED", captureData);
 
-        setStatus("Gemini Response Capture हो गया। JSON जाँचा जा रहा है...", "info");
+        hideCapturedPracticePrompt(request);
+        hideCapturedPracticeResponse(responseElement);
+        setStatus("Practice data captured. Validation और interactive menu तैयार हो रहा है...", "info");
         validateCapturedPracticeResponse(responseText, request);
         clearPendingPractice("response captured");
     }
@@ -1675,6 +1704,7 @@
             const practiceRequest = isQuestionPractice()
                 ? createPracticeRequest(userMessage.trim())
                 : null;
+            if (practiceRequest) practiceRequest.promptSignature = generatedPrompt.slice(0, 80);
 
             const written = writeComposer(composer, generatedPrompt);
             if (!written) {
@@ -1978,12 +2008,25 @@
 
         Object.entries(PRACTICE_MODES).forEach(([name, mapping]) => {
             const engineMapping = Engine.PRACTICE_MODES?.[name];
-            if (
-                !QuestionIntelligence?.hasProfile("question-practice", name) ||
-                (engineMapping && engineMapping.domain !== mapping.domain)
-            ) {
+            const intelligenceProfileAvailable =
+                typeof QuestionIntelligence?.hasProfile === "function" &&
+                QuestionIntelligence.hasProfile("question-practice", name);
+            const engineMappingAvailable =
+                Boolean(engineMapping) &&
+                engineMapping.domain === mapping.domain;
+
+            if (!intelligenceProfileAvailable || !engineMappingAvailable) {
                 synchronized = false;
-                logError("PRACTICE / INTELLIGENCE SYNC ERROR:", name, mapping.domain, engineMapping?.domain || "missing");
+                logError(
+                    "PRACTICE / INTELLIGENCE SYNC ERROR:",
+                    name,
+                    "expected domain:",
+                    mapping.domain,
+                    "engine domain:",
+                    engineMapping?.domain || "missing",
+                    "intelligence profile:",
+                    intelligenceProfileAvailable ? "available" : "missing"
+                );
             }
         });
 
