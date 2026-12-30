@@ -865,7 +865,7 @@ globalThis.UACValidator = (() => {
         const seenQuestions = new Set();
         questions.forEach((question, index) => {
             if (typeof question?.question !== "string") return;
-            const normalized = question.question.toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
+            const normalized = question.question.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
             if (!normalized) return;
             if (seenQuestions.has(normalized)) errors.push(`QUESTION_${index + 1}_DUPLICATE_QUESTION_TEXT`);
             seenQuestions.add(normalized);
