@@ -53,7 +53,8 @@
         NCERT_PYQS: "NCERT PYQs",
         NCERT_CONCEPTUAL: "NCERT Conceptual Practice",
         JEE_CONCEPTUAL: "JEE Conceptual Practice",
-        JEE_STANDARD: "JEE Level Question"
+        JEE_STANDARD: "JEE Level Question",
+        MIXED: "Mixed Questions"
     });
 
     const MODE_DEFINITIONS = Object.freeze({
@@ -93,6 +94,14 @@
             id: "jee-standard",
             domain: DOMAINS.STANDARD,
             category: "JEE_STANDARD",
+            requiresYearRange: false,
+            schema: "standard"
+        }),
+
+        [MODES.MIXED]: Object.freeze({
+            id: "mixed-questions",
+            domain: DOMAINS.STANDARD,
+            category: "MIXED",
             requiresYearRange: false,
             schema: "standard"
         })
