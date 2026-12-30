@@ -6,7 +6,7 @@
         return;
     }
 
-    const VERSION = "1.0.0";
+    const VERSION = "1.0.1";
 
     const MODE_PROFILES = Object.freeze({
         quick: Object.freeze({
@@ -219,6 +219,11 @@
                 depth: "count-driven-json",
                 purpose: "Generate JEE-level numerical and conceptual questions requiring appropriate multi-step reasoning.",
                 boundaries: "Respect the selected difficulty, count, curriculum, and standard JSON schema."
+            },
+            "Mixed Questions": {
+                depth: "count-driven-json",
+                purpose: "Generate a balanced practice set combining NCERT textbook questions, clearly labelled PYQ-style questions, Intermediate reasoning, and Hard multi-concept questions.",
+                boundaries: "Respect the exact requested count and selected class syllabus. Use the standard JSON schema. Distribute the four question styles as evenly as the count allows. Never invent exam years, papers, or claim generated PYQ-style questions are authentic historical questions. Keep each question unambiguous and independently solvable."
             }
         })
     });
