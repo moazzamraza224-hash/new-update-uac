@@ -152,7 +152,8 @@
                 "NCERT PYQs",
                 "NCERT Conceptual Practice",
                 "JEE Conceptual Practice",
-                "JEE Level Question"
+                "JEE Level Question",
+                "Mixed Questions"
             ]
         }
     ]);
@@ -177,6 +178,10 @@
         "JEE Level Question": {
             domain: "standard",
             key: "jee-standard"
+        },
+        "Mixed Questions": {
+            domain: "standard",
+            key: "mixed-questions"
         }
     });
 
@@ -1531,6 +1536,13 @@
         capturePracticeResponse(responseText, responseElement, pendingPractice);
     }
 
+    function hideCapturedPracticeResponse(element) {
+        if (!element || !element.isConnected) return;
+        const target = element.closest("[data-message-author-role=\"model\"]") || element.closest("model-response") || element.closest(".response-container") || element;
+        target.setAttribute("data-uac-hidden-practice-response", "true");
+        target.style.display = "none";
+    }
+
     function capturePracticeResponse(responseText, responseElement, request) {
         if (!request || !pendingPractice) return;
         if (request.id !== pendingPractice.id) return;
@@ -1550,7 +1562,8 @@
         window.__UAC_GEMINI_LAST_CAPTURE__ = captureData;
         log("PRACTICE RESPONSE CAPTURED", captureData);
 
-        setStatus("Gemini Response Capture हो गया। JSON जाँचा जा रहा है...", "info");
+        hideCapturedPracticeResponse(responseElement);
+        setStatus("Practice data captured. Validation और interactive menu तैयार हो रहा है...", "info");
         validateCapturedPracticeResponse(responseText, request);
         clearPendingPractice("response captured");
     }
