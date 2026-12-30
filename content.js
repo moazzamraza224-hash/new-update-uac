@@ -1543,6 +1543,21 @@
         target.style.display = "none";
     }
 
+    function hideCapturedPracticePrompt(request) {
+        const signature = request && request.promptSignature;
+        if (!signature || signature.length < 30) return;
+        const candidates = Array.from(document.querySelectorAll("[data-message-author-role=\"user\"], .user-query, [data-testid*=\"user-query\"]"));
+        for (let index = candidates.length - 1; index >= 0; index--) {
+            const element = candidates[index];
+            const text = String(element.innerText || element.textContent || "");
+            if (text.includes(signature.slice(0, 50))) {
+                element.setAttribute("data-uac-hidden-practice-prompt", "true");
+                element.style.display = "none";
+                return;
+            }
+        }
+    }
+
     function capturePracticeResponse(responseText, responseElement, request) {
         if (!request || !pendingPractice) return;
         if (request.id !== pendingPractice.id) return;
@@ -1562,6 +1577,7 @@
         window.__UAC_GEMINI_LAST_CAPTURE__ = captureData;
         log("PRACTICE RESPONSE CAPTURED", captureData);
 
+        hideCapturedPracticePrompt(request);
         hideCapturedPracticeResponse(responseElement);
         setStatus("Practice data captured. Validation और interactive menu तैयार हो रहा है...", "info");
         validateCapturedPracticeResponse(responseText, request);
@@ -1688,6 +1704,7 @@
             const practiceRequest = isQuestionPractice()
                 ? createPracticeRequest(userMessage.trim())
                 : null;
+            if (practiceRequest) practiceRequest.promptSignature = generatedPrompt.slice(0, 80);
 
             const written = writeComposer(composer, generatedPrompt);
             if (!written) {
