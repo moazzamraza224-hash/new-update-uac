@@ -544,7 +544,7 @@ Topic: ${cleanTopic}
 Practice Submode: ${mode.name}
 Curriculum: ${mode.curriculum}
 Category: ${category}
-Difficulty: ${difficulty}
+Difficulty: ${mode.name === "Mixed Questions" ? "Mixed: NCERT, PYQ-style, Intermediate and Hard" : difficulty}
 Required Question Count: exactly ${count}
 Options Per Question: 4
 ${classLine}
