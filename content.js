@@ -59,9 +59,7 @@
     });
 
     const VALID_DIFFICULTIES = Object.freeze([
-        "Easy",
-        "Intermediate",
-        "Difficult"
+        "Easy", "Intermediate", "Difficult", "Mix"
     ]);
 
     const VALID_QUANTITIES = Object.freeze({
@@ -1617,7 +1615,6 @@
         };
 
         window.__UAC_GEMINI_LAST_CAPTURE__ = captureData;
-        concealPracticeResponse(responseElement, request);
         log("PRACTICE RESPONSE CAPTURED", captureData);
 
         setStatus("Gemini Response Capture हो गया। JSON जाँचा जा रहा है...", "info");
@@ -1628,6 +1625,36 @@
     // =====================================================
     // 25. VALIDATOR & QUIZ RENDERER INTEGRATION
     // =====================================================
+
+    function practiceSetKey(responseText) {
+        let hash=2166136261; const value=String(responseText||"");
+        for(let i=0;i<value.length;i++){hash^=value.charCodeAt(i);hash=Math.imul(hash,16777619);}
+        return "uacPracticeSet:v1:"+(location.pathname||"gemini")+":"+(hash>>>0).toString(36);
+    }
+    function mountQuestionPracticeLauncher(quiz,responseElement,persist=true) {
+        if(!responseElement||!responseElement.isConnected)return;
+        const responseText=getResponseText(responseElement);if(!responseText)return;
+        const key=practiceSetKey(responseText),menuId="uac-practice-start-"+key.replace(/[^a-zA-Z0-9_-]/g,"-");
+        if(document.getElementById(menuId))return;
+        if(persist){try{localStorage.setItem(key,JSON.stringify(quiz));}catch(error){log("Practice cache save failed:",error);}}
+        const wrap=document.createElement("section");wrap.id=menuId;wrap.className="uac-practice-start-menu";
+        wrap.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:14px 0;padding:14px 16px;border:1px solid #cfe3d4;border-radius:14px;background:#f3faf5;color:#173d27;font:14px/1.45 Arial,sans-serif;";
+        const info=document.createElement("div");info.style.cssText="display:flex;flex-direction:column;gap:3px;min-width:0;";
+        const title=document.createElement("strong");title.textContent="UAC Interactive Question Practice";title.style.cssText="font-size:15px;";
+        const detail=document.createElement("span");detail.textContent=quiz.questions.length+" questions ready · "+(quiz.topic||quiz.config.practiceMode||"Question Practice");detail.style.cssText="font-size:12px;opacity:.78;";
+        info.append(title,detail);
+        const start=document.createElement("button");start.type="button";start.textContent="Start Menu";
+        start.style.cssText="border:0;border-radius:9px;padding:10px 18px;background:#1769e0;color:#fff;font-weight:700;cursor:pointer;font-size:14px;";
+        start.addEventListener("click",()=>{const opened=globalThis.UACQuizRenderer.render({questions:quiz.questions,config:{...quiz.config,topic:quiz.topic},validation:quiz.validation,quizId:key,autoStart:true});window.__UAC_GEMINI_LAST_RENDER__=opened;if(!opened||!opened.ok)setStatus("Interactive Mode नहीं खुल सका: "+(opened?.error||"Unknown error"),"error");});
+        wrap.append(info,start);responseElement.insertAdjacentElement("afterend",wrap);
+    }
+    function restoreQuestionPracticeLaunchers() {
+        for(const response of getModelResponseElements()){
+            const text=getResponseText(response);if(!text||text.length<20)continue;
+            try{const raw=localStorage.getItem(practiceSetKey(text));if(!raw)continue;const quiz=JSON.parse(raw);if(quiz&&Array.isArray(quiz.questions)&&quiz.validation?.passed===true)mountQuestionPracticeLauncher(quiz,response,false);}
+            catch(error){log("Practice launcher restore failed:",error);}
+        }
+    }
 
     function validateCapturedPracticeResponse(responseText, request) {
         if (!Validator || typeof Validator.validateQuizResponse !== "function") {
@@ -1679,48 +1706,14 @@
                 "success"
             );
 
-            // =============================================
-            // SEAMLESS QUIZ RENDERER LAUNCH (HARMONIC FLOW)
-            // =============================================
             if (globalThis.UACQuizRenderer && typeof globalThis.UACQuizRenderer.render === "function") {
-                log("Launching Interactive Quiz via UACQuizRenderer...");
-                const renderResult = globalThis.UACQuizRenderer.render({
-                    questions: result.data,
-                    config: {
-                        ...request.config,
-                        topic: request.topic,
-                        onMorePractice: () => {
-                            const composer = getComposer();
-                            if (!composer || !request.topic) {
-                                setStatus("More Practice शुरू नहीं हो सका।", "error");
-                                return;
-                            }
-                            writeComposer(composer, request.topic);
-                            processSend();
-                        }
-                    },
-                    validation: result
-                });
-
-                // 🧪 UAC v4.1: Never silently ignore a renderer rejection.
-                window.__UAC_GEMINI_LAST_RENDER__ = renderResult;
-                if (!renderResult || renderResult.ok !== true) {
-                    const reason = renderResult?.error || "Unknown renderer error.";
-                    logError("Quiz Renderer rejected validated data:", reason);
-                    restorePracticeResponse(request);
-                    setStatus("JSON सही है, लेकिन Practice UI नहीं खुला: " + reason, "error");
-                    return;
-                }
-                log("QUIZ START MENU READY", renderResult);
-                setStatus("Practice Start Menu तैयार है।", "success");
+                mountQuestionPracticeLauncher({requestId:request.id,topic:request.topic,config:{...request.config,topic:request.topic},questions:result.data,validation:result},responseElement);
+                window.__UAC_GEMINI_LAST_RENDER__ = {ok:true,status:"chat-start-menu-ready"};
+                setStatus("JSON Validation सफल। नीचे Start Menu तैयार है।","success");
             } else {
-                window.__UAC_GEMINI_LAST_RENDER__ = {
-                    ok: false,
-                    error: "QUIZ_RENDERER_UNAVAILABLE"
-                };
-                logError("quiz_renderer.js unavailable or not initialized.");
+                window.__UAC_GEMINI_LAST_RENDER__ = {ok:false,error:"QUIZ_RENDERER_UNAVAILABLE"};
                 restorePracticeResponse(request);
-                setStatus("Question Practice Renderer लोड नहीं हुआ। Extension reload करें।", "error");
+                setStatus("Question Practice Renderer लोड नहीं हुआ। Extension reload करें。","error");
             }
 
         } catch (error) {
@@ -2168,11 +2161,11 @@
         window.addEventListener("resize", schedulePositionUpdate, { passive: true });
         window.addEventListener("scroll", schedulePositionUpdate, { passive: true, capture: true });
 
+        restoreQuestionPracticeLaunchers();
         mutationObserver = new MutationObserver(() => {
             schedulePositionUpdate();
-            if (pendingPractice) {
-                scheduleResponseCapture();
-            }
+            if (pendingPractice) scheduleResponseCapture();
+            else restoreQuestionPracticeLaunchers();
         });
 
         mutationObserver.observe(document.body, {
