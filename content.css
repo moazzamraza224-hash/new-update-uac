@@ -1502,3 +1502,8 @@ message-content .markdown mark {
         border-radius: 9px !important;
     }
 }
+
+
+/* UAC response-level Start Menu — additive styles */
+.uac-practice-start-menu button:hover { filter: brightness(.94); transform: translateY(-1px); }
+.uac-practice-start-menu button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
