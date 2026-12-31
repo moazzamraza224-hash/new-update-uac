@@ -1551,7 +1551,7 @@
         if (isNewResponse && (!request.responseElement || !request.responseElement.isConnected)) {
             request.responseElement = responseElement;
             // 🔒 Hide only AFTER saving the live node reference.
-            concealPracticeResponse(responseElement, request);
+            // Keep the completed Gemini JSON visible; the UAC launcher is mounted directly beneath it.
         }
 
         // Re-read through the saved node. textContent remains available even
