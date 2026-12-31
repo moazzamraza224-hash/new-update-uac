@@ -66,7 +66,8 @@ globalThis.UACPromptEngine = (() => {
     const DIFFICULTIES = Object.freeze([
         "Easy",
         "Intermediate",
-        "Difficult"
+        "Difficult",
+        "Mix"
     ]);
 
     const PRACTICE_MODES = Object.freeze({
