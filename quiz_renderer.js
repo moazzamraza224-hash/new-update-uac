@@ -3,7 +3,7 @@
 if(globalThis.UACQuizRenderer)return;
 // 🔧 UAC PRACTICE RENDERER PATCH v4.1 — navigation + lifecycle fixes.
 const VERSION="4.1.0",ROOT_ID="uac-quiz-root",STYLE_ID="uac-quiz-renderer-styles";
-const S={questions:[],config:{},index:0,answers:[],skipped:new Set(),started:false,submitted:false,score:0,overflow:""};
+const S={questions:[],config:{},index:0,answers:[],skipped:new Set(),started:false,submitted:false,score:0,overflow:"",persistenceKey:""};
 const L={
 Hindi:{title:"UAC इंटरैक्टिव अभ्यास",start:"अभ्यास शुरू करें",prev:"← पिछला",next:"अगला →",skip:"छोड़ें",submit:"टेस्ट जमा करें",review:"गलतियों की समीक्षा",retry:"दोबारा अभ्यास",more:"और अभ्यास",close:"बंद करें",hint:"संकेत",done:"टेस्ट पूरा हुआ"},
 English:{title:"UAC Interactive Practice",start:"Start Practice",prev:"← Previous",next:"Next →",skip:"Skip",submit:"Submit Test",review:"Review Mistakes",retry:"Retry Practice",more:"More Practice",close:"Close",hint:"Show Hint",done:"Test Completed"},
@@ -27,7 +27,9 @@ function mount(){
  const main=el("main","main");main.id="uac-quiz-main";const live=el("div","live","");live.id="uac-quiz-live";live.setAttribute("aria-live","polite");
  shell.append(head,main,live);root.appendChild(shell);document.body.appendChild(root);
 }
-function close(){const root=document.getElementById(ROOT_ID);if(root)root.remove();document.body.style.overflow=S.overflow||"";S.started=false;}
+function saveProgress(){if(!S.persistenceKey)return;try{localStorage.setItem(S.persistenceKey,JSON.stringify({index:S.index,answers:S.answers,skipped:[...S.skipped],started:S.started,submitted:S.submitted,score:S.score}));}catch(e){console.warn("[UAC] Progress save failed.",e);}}
+function restoreProgress(){if(!S.persistenceKey)return false;try{const v=JSON.parse(localStorage.getItem(S.persistenceKey)||"null");if(!v||typeof v!=="object")return false;S.index=Math.max(0,Math.min(S.questions.length-1,Number(v.index)||0));S.answers=Array.isArray(v.answers)?v.answers.slice(0,S.questions.length).map(x=>Number.isInteger(x)&&x>=0&&x<4?x:null):[];S.skipped=new Set(Array.isArray(v.skipped)?v.skipped.filter(x=>Number.isInteger(x)&&x>=0&&x<S.questions.length):[]);S.started=v.started===true;S.submitted=v.submitted===true;S.score=Math.max(0,Number(v.score)||0);return true;}catch(e){return false;}}
+function close(){saveProgress();const root=document.getElementById(ROOT_ID);if(root)root.remove();document.body.style.overflow=S.overflow||"";S.started=false;saveProgress();}
 function startMenu(){
  const main=document.getElementById("uac-quiz-main");if(!main)return;main.replaceChildren();
  const box=el("section","start");box.append(el("p","kicker","UAC • PERSONALIZED QUESTION PRACTICE"),el("h1","",t("title")),
@@ -40,15 +42,15 @@ function renderQuestion(){
  const q=S.questions[S.index],top=el("div","topline");top.append(el("span","","QUESTION "+(S.index+1)+" / "+S.questions.length),el("span","",Math.round((S.index+1)/S.questions.length*100)+"%"));
  const bar=el("div","progress"),fill=el("span","");fill.style.width=((S.index+1)/S.questions.length*100)+"%";bar.appendChild(fill);
  main.append(top,bar,el("div","question",(S.index+1)+". "+q.question));
- const opts=el("div","options");["A","B","C","D"].forEach((letter,i)=>{const b=btn("", "option"+(S.answers[S.index]===i?" selected":""),()=>{S.answers[S.index]=i;S.skipped.delete(S.index);renderQuestion();});b.setAttribute("aria-pressed",String(S.answers[S.index]===i));b.append(el("span","letter",letter),el("span","",q.options[i]));opts.appendChild(b);});main.appendChild(opts);
- const actions=el("div","actions"),prev=btn(t("prev"),"secondary",()=>{if(S.index>0){S.index--;renderQuestion();}});prev.disabled=S.index===0;
- const skip=btn(t("skip"),"secondary",()=>{delete S.answers[S.index];S.skipped.add(S.index);if(S.index<S.questions.length-1){S.index++;renderQuestion();}else renderQuestion();});
+ const opts=el("div","options");["A","B","C","D"].forEach((letter,i)=>{const b=btn("", "option"+(S.answers[S.index]===i?" selected":""),()=>{S.answers[S.index]=i;S.skipped.delete(S.index);saveProgress();renderQuestion();});b.setAttribute("aria-pressed",String(S.answers[S.index]===i));b.append(el("span","letter",letter),el("span","",q.options[i]));opts.appendChild(b);});main.appendChild(opts);
+ const actions=el("div","actions"),prev=btn(t("prev"),"secondary",()=>{if(S.index>0){S.index--;saveProgress();renderQuestion();}});prev.disabled=S.index===0;
+ const skip=btn(t("skip"),"secondary",()=>{delete S.answers[S.index];S.skipped.add(S.index);saveProgress();if(S.index<S.questions.length-1){S.index++;saveProgress();renderQuestion();}else renderQuestion();});
  const next=btn(t("next"),"",()=>{if(S.index<S.questions.length-1){S.index++;renderQuestion();}});next.disabled=S.index===S.questions.length-1;
  const hint=btn(t("hint"),"secondary",()=>{const old=main.querySelector(".hint");if(old)old.remove();else main.appendChild(el("div","hint",q.hint));});
  const submit=btn(t("submit"),"submit",()=>{const missing=S.questions.length-S.answers.filter(Number.isInteger).length;if(window.confirm(missing?"There are "+missing+" unanswered/skipped questions. Submit anyway?":"Submit the complete test?"))submitTest();});
  actions.append(prev,skip,next,hint,submit);main.appendChild(actions);announce("Question "+(S.index+1)+" of "+S.questions.length);
 }
-function submitTest(){if(S.submitted)return;S.submitted=true;S.score=S.questions.reduce((n,q,i)=>n+(S.answers[i]===q.correct_index?1:0),0);renderResults();}
+function submitTest(){if(S.submitted)return;S.submitted=true;S.score=S.questions.reduce((n,q,i)=>n+(S.answers[i]===q.correct_index?1:0),0);saveProgress();renderResults();}
 function reviewMistakes(main){
  const old=main.querySelector(".review");if(old){old.remove();return;}const section=el("section","review");section.appendChild(el("h2","","Mistake Review"));
  const items=S.questions.map((q,i)=>({q,i,selected:S.answers[i],skipped:S.skipped.has(i)})).filter(x=>x.selected!==x.q.correct_index);
@@ -65,7 +67,7 @@ function renderResults(){
  btn(t("more"),"secondary",()=>{const callback=S.config.onMorePractice;close();if(typeof callback==="function")callback();}),btn(t("close"),"secondary",close));
  result.appendChild(actions);main.appendChild(result);announce(t("done"));
 }
-function restart(){S.index=0;S.answers=[];S.skipped=new Set();S.submitted=false;S.score=0;S.started=true;renderQuestion();}
+function restart(){S.index=0;S.answers=[];S.skipped=new Set();S.submitted=false;S.score=0;S.started=true;saveProgress();renderQuestion();}
 function render(options={}){
  if(!options||typeof options!=="object"||Array.isArray(options))return {ok:false,error:"Invalid render options."};
  if(!validGate(options.validation))return {ok:false,error:"Successful structural validation is required."};
@@ -73,8 +75,10 @@ function render(options={}){
  const config=options.config&&typeof options.config==="object"?options.config:{};
  if(Number.isInteger(config.quantity)&&config.quantity!==options.questions.length)return {ok:false,error:"Question count does not match configured quantity."};
  S.questions=options.questions.map(q=>({question:q.question,options:q.options.slice(),correct_index:q.correct_index,hint:q.hint,explanation:q.explanation,no_pen_logic:q.no_pen_logic}));
- S.config={...config};S.index=0;S.answers=[];S.skipped=new Set();S.started=false;S.submitted=false;S.score=0;mount();startMenu();
- return {ok:true,status:"start-menu",questionCount:S.questions.length,version:VERSION};
+ S.config={...config};S.persistenceKey=String(options.quizId||"");S.index=0;S.answers=[];S.skipped=new Set();S.started=false;S.submitted=false;S.score=0;const resumed=restoreProgress();mount();
+ if(options.autoStart===true){if(resumed&&S.submitted)renderResults();else{S.started=true;renderQuestion();}}else startMenu();
+ saveProgress();
+ return {ok:true,status:options.autoStart===true?"started":"start-menu",resumed,questionCount:S.questions.length,version:VERSION};
 }
 globalThis.UACQuizRenderer=Object.freeze({VERSION,render,close,restart,submitTest,validateQuestionData:validQuestions,isValidationSuccessful:validGate});
 console.log("[UAC] 🔧 Quiz Renderer v"+VERSION+" initialized — practice navigation/lifecycle patch active.");
