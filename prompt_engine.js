@@ -589,6 +589,7 @@ ${languageRule}
 - Escape quotation marks, backslashes and line breaks correctly. Do not include trailing commas.
 - validator.js checks the JSON structure. After validation, quiz_renderer.js creates the interactive Start Test, question navigation, answer selection, submission, score, percentage, and explanation interface.
 - Generate question data only. Do not generate an HTML file or quiz interface; the extension renders the interactive interface locally.
+- Use web search only if it is actually available in this Gemini session; never claim an unsuccessful or unavailable search was completed.
 - Exactly ${count} objects.
 `.trim();
     }
@@ -612,11 +613,11 @@ ${languageRule}
 
         let curriculumRules = "";
         if (mode.name === "NCERT Text") {
-            curriculumRules = "Use NCERT textbook-oriented concepts, terminology, examples, and syllabus depth.";
+            curriculumRules = "NCERT-FIRST: use Gemini web search/browsing or supplied textbook material to ground questions in the selected official NCERT chapter's concepts, definitions, examples, diagrams, equations and terminology whenever accessible. Prefer textbook-grounded items over generic invention. Never fabricate page numbers, line references or quotations. If exact textbook content cannot be accessed, use clearly NCERT-aligned practice without claiming verbatim extraction.";
         } else if (mode.name === "NCERT PYQs") {
             const years = getYearRange(config);
             if (years === null) throw new Error("Select a Year Range for NCERT PYQs.");
-            curriculumRules = `Target Period: Last ${years} years Board/NCERT exam pattern. Generate authentic examination-level questions.`;
+            curriculumRules = `Target Period: Last ${years} years Board/NCERT exam pattern. RETRIEVAL-FIRST: use Gemini's available web search/browsing to locate exact topic-matched previous-year questions from official exam/board sources or reputable question-paper archives before drafting. Prefer original question statements and options where source access permits; cross-check exam/year and topic. Never invent years, paper codes, question numbers, citations, URLs or provenance. Do not call a generated analogue an exact PYQ. If browsing/source access is unavailable, label output as PYQ-pattern practice rather than verified PYQs. Do not reproduce an entire paper or substantial copyrighted text.`;
         } else if (mode.name === "JEE Level Question") {
             curriculumRules = "Use JEE-level syllabus depth, multi-concept synthesis, and rigorous problem-solving standards.";
         }
@@ -653,7 +654,7 @@ ${classLine}
 
 [STANDARD QUESTION DESIGN]
 ${curriculumRules}
-Develop independent problem-solving: test concept selection, interpretation, multi-step reasoning, and transfer in proportion to the selected difficulty. Include clear, sufficient data and avoid artificial complexity. Questions may test:
+Develop independent problem-solving: test concept selection, interpretation, multi-step reasoning, and transfer in proportion to the selected difficulty. For Mix, provide a balanced spread: Easy fundamentals, Intermediate applications, and Difficult multi-step/integrated reasoning. Include clear, sufficient data and avoid artificial complexity. Questions may test:
 - Conceptual understanding & quantitative application
 - Formula selection, substitution, and step-by-step mathematical reasoning
 - Units, dimensions, signs, and boundary constraints
