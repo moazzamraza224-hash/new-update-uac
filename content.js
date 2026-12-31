@@ -1559,14 +1559,48 @@
     // 25. VALIDATOR & QUIZ RENDERER INTEGRATION
     // =====================================================
 
-    function mountPracticeStartMenu(quiz) {
-        const responseElement = getLatestModelResponse();
+    function practiceCacheKey(responseText) {
+        let hash = 2166136261;
+        const value = String(responseText || "");
+        for (let i = 0; i < value.length; i++) {
+            hash ^= value.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+        return "uacPracticeSet:v1:" + (location.pathname || "gemini") + ":" + (hash >>> 0).toString(36);
+    }
+
+    function restorePracticeStartMenus() {
+        for (const element of getModelResponseElements()) {
+            const responseText = getResponseText(element);
+            if (!responseText || responseText.length < 20) continue;
+            try {
+                const cached = localStorage.getItem(practiceCacheKey(responseText));
+                if (!cached) continue;
+                const quiz = JSON.parse(cached);
+                if (quiz && Array.isArray(quiz.questions) && quiz.validation?.passed === true) {
+                    mountPracticeStartMenu(quiz, false, element);
+                }
+            } catch (error) {
+                log("Cached practice set could not be restored:", error);
+            }
+        }
+    }
+
+    function mountPracticeStartMenu(quiz, persist = true, knownResponseElement = null) {
+        const responseElement = knownResponseElement || getLatestModelResponse();
         if (!responseElement || !responseElement.parentElement) {
             logError("Start Menu mount failed: latest response element unavailable.");
             return;
         }
         const menuId = "uac-practice-start-" + String(quiz.requestId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, "");
-        document.getElementById(menuId)?.remove();
+        if (document.getElementById(menuId)) return;
+        if (persist) {
+            try {
+                localStorage.setItem(practiceCacheKey(getResponseText(responseElement)), JSON.stringify(quiz));
+            } catch (error) {
+                log("Practice set cache could not be saved:", error);
+            }
+        }
 
         const wrapper = document.createElement("div");
         wrapper.id = menuId;
@@ -2107,10 +2141,14 @@
         window.addEventListener("resize", schedulePositionUpdate, { passive: true });
         window.addEventListener("scroll", schedulePositionUpdate, { passive: true, capture: true });
 
+        restorePracticeStartMenus();
+
         mutationObserver = new MutationObserver(() => {
             schedulePositionUpdate();
             if (pendingPractice) {
                 scheduleResponseCapture();
+            } else {
+                restorePracticeStartMenus();
             }
         });
 
