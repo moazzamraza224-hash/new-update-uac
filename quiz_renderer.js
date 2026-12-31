@@ -1010,8 +1010,52 @@
         answers: [],
         submitted: false,
         score: 0,
-        mounted: false
+        mounted: false,
+        persistenceKey: ""
     };
+
+    function makePersistenceKey(questions, explicitId) {
+        const source = JSON.stringify(questions.map(q => [q.question, q.options]));
+        let hash = 2166136261;
+        for (let i = 0; i < source.length; i++) {
+            hash ^= source.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+        return "uacQuizProgress:v1:" + (location.pathname || "gemini") + ":" + (explicitId || (hash >>> 0).toString(36));
+    }
+
+    function saveProgress() {
+        if (!STATE.persistenceKey) return;
+        try {
+            localStorage.setItem(STATE.persistenceKey, JSON.stringify({
+                currentIndex: STATE.currentIndex,
+                answers: STATE.answers,
+                submitted: STATE.submitted,
+                score: STATE.score,
+                updatedAt: Date.now()
+            }));
+        } catch (error) {
+            console.warn("[UAC Quiz Renderer] Progress save failed.", error);
+        }
+    }
+
+    function restoreProgress() {
+        if (!STATE.persistenceKey) return false;
+        try {
+            const saved = JSON.parse(localStorage.getItem(STATE.persistenceKey) || "null");
+            if (!saved || typeof saved !== "object") return false;
+            STATE.currentIndex = Math.max(0, Math.min(STATE.questions.length - 1, Number(saved.currentIndex) || 0));
+            STATE.answers = Array.isArray(saved.answers)
+                ? saved.answers.slice(0, STATE.questions.length).map(v => Number.isInteger(v) && v >= 0 && v <= 3 ? v : null)
+                : [];
+            STATE.submitted = saved.submitted === true;
+            STATE.score = Math.max(0, Number(saved.score) || 0);
+            return true;
+        } catch (error) {
+            console.warn("[UAC Quiz Renderer] Progress restore failed.", error);
+            return false;
+        }
+    }
 
     const TEXT = {
         Hindi: {
@@ -1753,6 +1797,7 @@
         if (!Number.isInteger(index) || index < 0 || index > 3) return;
 
         STATE.answers[STATE.currentIndex] = index;
+        saveProgress();
         renderQuestion();
     }
 
@@ -1776,6 +1821,7 @@
             STATE.score++;
         }
 
+        saveProgress();
         renderQuestion();
         announce(getText("answered"));
     }
@@ -1798,6 +1844,7 @@
 
         STATE.currentIndex++;
         STATE.submitted = false;
+        saveProgress();
         renderQuestion();
     }
 
@@ -1834,6 +1881,7 @@
         STATE.answers = [];
         STATE.submitted = false;
         STATE.score = 0;
+        saveProgress();
         renderQuestion();
     }
 
@@ -1895,17 +1943,21 @@
         }));
 
         STATE.config = { ...config };
+        STATE.persistenceKey = makePersistenceKey(STATE.questions, options.quizId || "");
         STATE.currentIndex = 0;
         STATE.answers = [];
         STATE.submitted = false;
         STATE.score = 0;
+        const resumed = restoreProgress();
 
         createRoot();
         renderQuestion();
+        saveProgress();
 
         return {
             ok: true,
-            status: "rendered",
+            status: resumed ? "resumed" : "rendered",
+            resumed,
             questionCount: STATE.questions.length,
             version: VERSION
         };
