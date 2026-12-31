@@ -1618,7 +1618,7 @@
         log("PRACTICE RESPONSE CAPTURED", captureData);
 
         setStatus("Gemini Response Capture हो गया। JSON जाँचा जा रहा है...", "info");
-        validateCapturedPracticeResponse(responseText, request);
+        validateCapturedPracticeResponse(responseText, request, responseElement);
         clearPendingPractice("response captured");
     }
 
@@ -1656,7 +1656,7 @@
         }
     }
 
-    function validateCapturedPracticeResponse(responseText, request) {
+    function validateCapturedPracticeResponse(responseText, request, responseElement) {
         if (!Validator || typeof Validator.validateQuizResponse !== "function") {
             window.__UAC_GEMINI_LAST_VALIDATION__ = {
                 passed: false,
