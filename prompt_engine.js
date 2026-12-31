@@ -2310,6 +2310,17 @@
 // Category: ${category}
 // Difficulty: ${difficulty}
 // Required Question Count: exactly ${count}
+${config.practiceMode === "NCERT PYQs" ? `
+[VERIFIED PYQ SOURCE INTEGRITY — MANDATORY]
+- Treat this mode as retrieval-first, not free-form question invention.
+- Use only previous-year questions matched to a reliable, identifiable source available in the supplied context or verified retrieval results.
+- Preserve the original question's meaning, given data, wording and answer choices as closely as the source permits.
+- Never invent years, sessions, board names, paper codes, question numbers, citations, URLs or source provenance.
+- A newly generated analogous question is PYQ-pattern practice, not an actual PYQ. Never label it as verified.
+- Prefer exact topic/subtopic matches over broad chapter similarity.
+- If no verifiable source material is available, do not fabricate PYQs or claim retrieval occurred. Explain that verified PYQ source material is unavailable.
+- Do not add source fields or other keys that violate the active JSON schema.
+` : ""}
 // Options Per Question: 4
 // ${classLine}
 
