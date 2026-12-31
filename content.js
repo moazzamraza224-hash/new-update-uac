@@ -1559,6 +1559,51 @@
     // 25. VALIDATOR & QUIZ RENDERER INTEGRATION
     // =====================================================
 
+    function mountPracticeStartMenu(quiz) {
+        const responseElement = getLatestModelResponse();
+        if (!responseElement || !responseElement.parentElement) {
+            logError("Start Menu mount failed: latest response element unavailable.");
+            return;
+        }
+        const menuId = "uac-practice-start-" + String(quiz.requestId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, "");
+        document.getElementById(menuId)?.remove();
+
+        const wrapper = document.createElement("div");
+        wrapper.id = menuId;
+        wrapper.className = "uac-practice-start-menu";
+        wrapper.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:14px 0;padding:14px 16px;border:1px solid #cfe3d4;border-radius:14px;background:#f3faf5;color:#173d27;font:14px/1.45 Arial,sans-serif;";
+        const info = document.createElement("div");
+        info.style.cssText = "display:flex;flex-direction:column;gap:3px;min-width:0;";
+        const title = document.createElement("strong");
+        title.textContent = "UAC Interactive Practice";
+        title.style.cssText = "font-size:15px;";
+        const subtitle = document.createElement("span");
+        subtitle.textContent = quiz.questions.length + " questions ready" + (quiz.topic ? " · " + quiz.topic : "");
+        subtitle.style.cssText = "font-size:12px;opacity:.78;";
+        info.append(title, subtitle);
+
+        const start = document.createElement("button");
+        start.type = "button";
+        start.textContent = "Start Menu";
+        start.style.cssText = "border:0;border-radius:9px;padding:10px 18px;background:#1769e0;color:#fff;font-weight:700;cursor:pointer;font-size:14px;";
+        start.addEventListener("click", () => {
+            if (!globalThis.UACQuizRenderer || typeof globalThis.UACQuizRenderer.render !== "function") {
+                setStatus("Interactive Quiz Renderer उपलब्ध नहीं है।", "error");
+                return;
+            }
+            const opened = globalThis.UACQuizRenderer.render({
+                questions: quiz.questions,
+                config: { ...quiz.config, title: quiz.topic || "UAC Interactive Practice" },
+                validation: quiz.validation,
+                quizId: quiz.requestId
+            });
+            if (!opened?.ok) setStatus("Interactive Mode नहीं खुल सका: " + (opened?.error || "Unknown error"), "error");
+        });
+        wrapper.append(info, start);
+        responseElement.insertAdjacentElement("afterend", wrapper);
+        log("Response-level Start Menu mounted.", { questionCount: quiz.questions.length });
+    }
+
     function validateCapturedPracticeResponse(responseText, request) {
         if (!Validator || typeof Validator.validateQuizResponse !== "function") {
             window.__UAC_GEMINI_LAST_VALIDATION__ = {
@@ -1608,16 +1653,15 @@
             );
 
             // =============================================
-            // SEAMLESS QUIZ RENDERER LAUNCH (HARMONIC FLOW)
+            // RESPONSE-LEVEL START MENU (USER-CONTROLLED)
             // =============================================
-            if (globalThis.UACQuizRenderer && typeof globalThis.UACQuizRenderer.render === "function") {
-                log("Launching Interactive Quiz via UACQuizRenderer...");
-                globalThis.UACQuizRenderer.render({
-                    questions: result.data,
-                    config: request.config,
-                    validation: result
-                });
-            }
+            mountPracticeStartMenu({
+                questions: result.data,
+                config: request.config,
+                validation: result,
+                requestId: request.id,
+                topic: request.topic
+            });
 
         } catch (error) {
             logError("Practice Validation Exception:", error);
