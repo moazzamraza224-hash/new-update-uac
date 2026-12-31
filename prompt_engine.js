@@ -655,7 +655,7 @@ ${classLine}
 
 [STANDARD QUESTION DESIGN]
 ${curriculumRules}
-Develop independent problem-solving: test concept selection, interpretation, multi-step reasoning, and transfer in proportion to the selected difficulty. For Mix, provide a balanced spread: Easy fundamentals, Intermediate applications, and Difficult multi-step/integrated reasoning. Include clear, sufficient data and avoid artificial complexity. Questions may test:
+Develop independent problem-solving: test concept selection, interpretation, multi-step reasoning, and transfer in proportion to the selected difficulty. For Mix, balance Easy fundamentals, Intermediate applications, and Difficult multi-step/integrated reasoning. For Mix, provide a balanced spread: Easy fundamentals, Intermediate applications, and Difficult multi-step/integrated reasoning. Include clear, sufficient data and avoid artificial complexity. Questions may test:
 - Conceptual understanding & quantitative application
 - Formula selection, substitution, and step-by-step mathematical reasoning
 - Units, dimensions, signs, and boundary constraints
