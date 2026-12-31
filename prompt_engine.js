@@ -551,6 +551,7 @@ Practice Submode: ${mode.name}
 Curriculum: ${mode.curriculum}
 Category: ${category}
 Difficulty: ${difficulty}
+Difficulty distribution: ${difficulty === "Mix" ? "Balance Easy, Intermediate, and Difficult questions as evenly as possible." : "All questions must match the selected difficulty."}
 Required Question Count: exactly ${count}
 Options Per Question: 4
 ${classLine}
@@ -649,13 +650,14 @@ Topic: ${cleanTopic}
 Practice Submode: ${mode.name}
 Curriculum: ${mode.curriculum}
 Difficulty: ${difficulty}
+Difficulty distribution: ${difficulty === "Mix" ? "Balance Easy, Intermediate, and Difficult questions as evenly as possible." : "All questions must match the selected difficulty."}
 Required Question Count: exactly ${count}
 Options Per Question: 4
 ${classLine}
 
 [STANDARD QUESTION DESIGN]
 ${curriculumRules}
-Develop independent problem-solving: test concept selection, interpretation, multi-step reasoning, and transfer in proportion to the selected difficulty. For Mix, balance Easy fundamentals, Intermediate applications, and Difficult multi-step/integrated reasoning. For Mix, provide a balanced spread: Easy fundamentals, Intermediate applications, and Difficult multi-step/integrated reasoning. Include clear, sufficient data and avoid artificial complexity. Questions may test:
+Develop independent problem-solving: test concept selection, interpretation, multi-step reasoning, and transfer in proportion to the selected difficulty. For Mix, balance Easy fundamentals, Intermediate applications, and Difficult multi-step/integrated reasoning. Include clear, sufficient data and avoid artificial complexity. Questions may test:
 - Conceptual understanding & quantitative application
 - Formula selection, substitution, and step-by-step mathematical reasoning
 - Units, dimensions, signs, and boundary constraints
